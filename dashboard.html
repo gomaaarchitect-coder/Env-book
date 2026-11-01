@@ -95,6 +95,30 @@ tbody tr:hover{background:#F8FBF9}
 .lock-btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;padding:10px 14px;font-weight:700;font-size:.84rem;min-height:44px}
 .lock-btn[aria-pressed="true"]{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
 .wk-work{font-size:.82rem;margin:0 0 6px}
+.page-nav{display:flex;gap:6px;padding:8px 22px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.page-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font-family:'Space Grotesk';font-weight:700;color:var(--ink-soft);text-decoration:none;border-bottom:3px solid transparent}
+.page-nav a[aria-current="page"]{color:var(--accent);border-bottom-color:var(--accent)}
+.page-title{margin:0 0 8px;font-size:1.6rem}
+.page-title:focus{outline:none}
+.ed-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.ed-card-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
+.ed-card-head h2{margin:0;flex:1;font-size:1rem;min-width:120px}
+.ed-card label.lbl{display:block;font-weight:600;font-size:.82rem;margin:10px 0 4px}
+.ed-card input[type=text],.ed-card textarea,.ed-card select{width:100%;padding:10px 12px;border:1px solid #8A94A3;border-radius:9px;font:inherit;min-height:44px}
+.ed-card textarea{min-height:76px;resize:vertical}
+.ed-card textarea.tall{min-height:280px;font-family:ui-monospace,Menlo,monospace;font-size:.84rem}
+.ed-opt{display:flex;align-items:center;gap:8px;margin:6px 0}
+.ed-opt input[type=radio]{width:22px;height:22px;flex:none}
+.ed-opt input[type=text]{flex:1;min-width:0}
+#page-editor .btn,#page-editor .controls select{min-height:44px;min-width:44px}
+.ed-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;bottom:0;background:var(--bg);padding:10px 0;border-top:1px solid var(--line)}
+.ed-bar .cmp-status{margin:0}
+.sa-who{font-weight:700;margin-right:6px}
+.sa-sid{color:var(--ink-soft);font-size:.78rem;margin-right:8px}
+.sa-txt{display:block;margin-top:3px;white-space:pre-wrap}
+.starter-work{font-size:.82rem;margin:0 0 8px}
+.starter-work summary{cursor:pointer;font-weight:600;min-height:28px}
+.starter-work .ans p{margin:4px 0 0;white-space:pre-wrap}
 .detail h3{margin:0 0 8px;font-size:1rem}
 .ans{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:#fff}
 .ans .k{font-weight:700;font-size:.78rem;color:var(--accent)}
@@ -279,7 +303,13 @@ details.answers summary:hover{color:var(--accent)}
     </div>
   </div>
 
-  <div class="wrap">
+  <nav class="page-nav" aria-label="Instructor pages">
+    <a href="#dashboard" data-page="dashboard">Dashboard</a>
+    <a href="#controls" data-page="controls">Controls</a>
+    <a href="#editor" data-page="editor">Editor</a>
+  </nav>
+
+  <div class="wrap" id="page-dashboard">
     <div id="authNotice"></div>
     <div class="kpis" id="kpis"></div>
     <div class="controls">
@@ -317,20 +347,6 @@ details.answers summary:hover{color:var(--accent)}
       <h2>Messages</h2>
       <p class="lede">Messages you sent to students’ books, newest first. Open one to see the text and who has read it.</p>
       <div id="msgList"><p class="muted">Sign in to load data…</p></div>
-    </section>
-
-    <section class="dash-sec" id="sec-locks">
-      <h2>Lock / unlock weeks</h2>
-      <p class="lede">Locked weeks are hidden from students in the book (they see a 🔒 notice). Tap a week to toggle. Locking never deletes any student work.</p>
-      <div class="lock-grid" id="lockGrid"><p class="muted">Sign in to load…</p></div>
-      <div class="cmp-status" id="lockStatus" role="status" aria-live="polite"></div>
-    </section>
-
-    <section class="dash-sec" id="sec-tasklocks">
-      <h2>Lock / unlock tasks &amp; deadlines</h2>
-      <p class="lede">Close any single task in a chapter, or set a deadline after which it closes automatically. Students keep their saved work and see a 🔒 or ⏰ notice. Times are your local time.</p>
-      <div style="overflow-x:auto"><table class="tl-table" id="taskLockTable"><tbody><tr><td class="muted">Sign in to load…</td></tr></tbody></table></div>
-      <div class="cmp-status" id="taskLockStatus" role="status" aria-live="polite"></div>
     </section>
 
     <h2 style="margin:44px 0 4px;font-size:1.3rem">Weekly Analytics</h2>
@@ -385,8 +401,45 @@ details.answers summary:hover{color:var(--accent)}
       <div id="exitAnalytics"><p class="muted">Sign in to load data…</p></div>
     </section>
   </div>
+
+  <div class="wrap" id="page-controls" hidden>
+    <h1 class="page-title" tabindex="-1">Controls</h1>
+    <section class="dash-sec" id="sec-locks">
+      <h2>Lock / unlock weeks</h2>
+      <p class="lede">Locked weeks are hidden from students in the book (they see a 🔒 notice). Tap a week to toggle. Locking never deletes any student work.</p>
+      <div class="lock-grid" id="lockGrid"><p class="muted">Sign in to load…</p></div>
+      <div class="cmp-status" id="lockStatus" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="dash-sec" id="sec-tasklocks">
+      <h2>Lock / unlock tasks &amp; deadlines</h2>
+      <p class="lede">Close any single task in a chapter, or set a deadline after which it closes automatically. Students keep their saved work and see a 🔒 or ⏰ notice. Times are your local time.</p>
+      <div style="overflow-x:auto"><table class="tl-table" id="taskLockTable"><tbody><tr><td class="muted">Sign in to load…</td></tr></tbody></table></div>
+      <div class="cmp-status" id="taskLockStatus" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <div class="wrap" id="page-editor" hidden>
+    <h1 class="page-title" tabindex="-1">Editor</h1>
+    <p class="muted">Change what students see in each quiz. Saved edits reach a student the next time they open or reload the book. The original text stays available through “Reset to original”.</p>
+    <div class="controls">
+      <label for="edSec" style="font-weight:700;font-size:.86rem">Content</label>
+      <select id="edSec" onchange="edPick(true)"></select>
+      <label for="edKey" style="font-weight:700;font-size:.86rem">Chapter / week</label>
+      <select id="edKey" onchange="edPick(false)"></select>
+    </div>
+    <div id="edNotice"></div>
+    <form id="edForm" onsubmit="return false"><p class="muted">Sign in to load…</p></form>
+    <div class="ed-bar">
+      <button type="button" class="btn btn-primary" id="edSave" onclick="edSaveNow()">Save changes</button>
+      <button type="button" class="btn btn-ghost" onclick="edDiscard()">Discard changes</button>
+      <button type="button" class="btn btn-ghost" id="edReset" onclick="edReset()">Reset to original</button>
+      <span class="cmp-status" id="edStatus" role="status" aria-live="polite"></span>
+    </div>
+  </div>
 </div>
 
+<script src="course-content.js"></script>
 <script>
 /* ===== PASTE THE SAME Firebase config you used in the book index.html ===== */
 const firebaseConfig={
@@ -406,8 +459,7 @@ let auth=null,db=null,me=null,rows=[];
 const EVENT_LABEL={open_chapter:'Opened chapter',open_calculator:'Opened calculator',reveal_answer:'Revealed model answer',answer_attempt:'Wrote an answer',mark_done:'Marked exercise done',unmark_done:'Unmarked exercise',open_ai_panel:'Opened Live Assistant',open_ai_section:'Opened Live Assistant section',chat_started:'Started a chat',chat_message:'Sent a chat message',login:'Signed in'};
 
 /* ===== Weekly analytics: chapter/week map + minimal copies of question stems =====
-   (Full question content lives in index.html's COURSE_CONTENT; this dashboard is a
-   separate file, so only the small bits needed for labels are duplicated here.) */
+   (Question content lives in course-content.js, shared with the book.) */
 const WEEK_MAP=[
  {n:1,label:'Week 1',chapters:['ch1'],starterKey:null,setKey:null},
  {n:2,label:'Week 2',chapters:['ch2'],starterKey:'w2',setKey:'w2'},
@@ -424,35 +476,9 @@ const WEEK_MAP=[
  {n:13,label:'Week 13 — Integration Studio',chapters:[],starterKey:'w13',setKey:null}
 ];
 
-const PREP_STEMS={
- ch1:["What is this course's approach to environmental design, per the primer?","In the sealed-building thought experiment, which of these is one of the things you must actively control to survive?","The built environment is described as a ______ of the relationship between people and nature.","Which of the four pillars involves calculating environmental forces with numbers?","Complete the course's one-line summary: 'Every line you draw is a(n) ______.'"],
- ch2:["A design concept is best described as:","The concept equation is Design Intention + ____ + Spatial Strategy.","Why does 'my building is wavy' fail as a concept statement?","An environmental force in the concept equation can be:","According to this week's key takeaways, if you remove the concept from a building:"],
- ch3:["Greening is best defined as:","Biodiversity design starts from which question?","Which of these is NOT one of the five environmental jobs living systems can perform, per this week's examples?","A roof planted only with imported ornamental flowers, chosen purely because they photograph well, is:","Architecture's impact on biodiversity is best described as:"],
- ch4:["How many stakeholder perspectives argue the biodiversity motion in this week's debate?","Per this week's session, what makes an argument strong?","The debate motion concerns whether biodiversity requirements should be:","The recommended use of an LLM before the debate is to:","Per the grading criteria, which factor is weighted the most?"],
- ch5:["The sun gives a building two things a designer must manage. What are they?","The altitude angle tells you:","The azimuth angle tells you:","The equinox (21 March / 21 September) is the day when:","In Alexandria, the winter sun stays low and tracks mainly across the:"],
- ch6:["What is 'zonal orientation'?","The hot-climate orientation rule is to:","An east–west long-axis building has its LARGE faces pointing:","Two identical floor plates are rotated 90° relative to each other on the same site. Per the primer, what happens to their cooling energy needs?","Spatial (space) orientation is about resolving which set of conflicting factors at once?"],
- ch7:["OTTV measures:","A U-value tells you:","Which statement about glazing vs. wall U-values is correct, per the primer?","WWR stands for ___, and is a powerful OTTV lever because ___","OTTV is calculated by:"],
- ch8:["SA/V ratio is defined as:","Which statement matches the primer on compact form?","Two buildings enclose the same volume. The one with MORE external skin area has:","Why does the skin matter more than the core for heat exchange?","How do SA/V and OTTV relate?"],
- ch9:["Architectural solar control is:","True or false, per the primer: the north facade needs the same shading device as the west facade.","A horizontal overhang is best matched to:","Vertical louvers (fins) are best matched to:","Before choosing a device, a designer must first decide:"],
- ch10:["The key difference between sunlight and daylight (skylight) is:","ADF measures:","'More glass always means more daylight and a better room.' Per the primer, this is:","Which of these is NOT one of the four ADF levers named in the primer?","A healthy ADF range is:"],
- ch11:["Natural ventilation is defined as:","'Ventilation is only about thermal comfort.' Per the primer, this is:","Wind-driven (pressure-induced) ventilation includes:","Buoyancy-driven (stack) ventilation needs:","ACH measures:"]
-};
-
-const STARTER_STEMS={
- w2:[{q:"In the Week 1 sealed-building exercise, name at least one of the things you had to control to survive.",cov:"last week"},{q:"In one sentence, what did the sealed-building exercise teach about environmental architecture?",cov:"last week"},{q:"The built environment's relationship to nature is best described using which word from Week 1 — and why?",cov:"last week"},{q:"Name two of the course's four pillars.",cov:"last week"},{q:"Give one example of a design decision that is not environmentally neutral, and explain why in one line.",cov:"last week"}],
- w3:[{q:"The concept equation is Design Intention + ___ + Spatial Strategy. What goes in the blank?",cov:"last week"},{q:"Why does 'my building is wavy' fail as a design concept statement?",cov:"last week"},{q:"True or false, with one line of reasoning: environmental architecture only cares about human comfort, not the natural environment.",cov:"2–3 weeks ago"},{q:"Name one of the four pillars of the course.",cov:"2–3 weeks ago"},{q:"A building blocks 100% of direct summer sun on its west window but also fully blocks the sea view. Using Week 1's framework, is this good or bad design, and why?",cov:"2–3 weeks ago"}],
- w4:[{q:"A roof garden using randomly chosen ornamental plants, picked purely for looks, is best described as ___. Why?",cov:"last week"},{q:"Name one environmental 'job' a living system can do for a building, per Session 3.",cov:"last week"},{q:"'My building teaches people about the environment' fails as a concept statement for the same reason as 'my building is wavy.' Why?",cov:"2–3 weeks ago"},{q:"Give one example of an environmental force that could be man-made (not natural).",cov:"2–3 weeks ago"},{q:"A lecture claims 'this building is fully green because it has solar panels.' What is this argument missing, using Week 1's framing?",cov:"4+ weeks ago"}],
- w5:[{q:"How many stakeholder perspectives argue the biodiversity motion in the Week 4 debate? Name them if you can.",cov:"last week"},{q:"What three ingredients make an argument strong, per Week 4?",cov:"last week"},{q:"Biodiversity design starts from which question (not 'what looks nice')?",cov:"2–3 weeks ago"},{q:"In one line, what is Urban Heat Island (UHI)?",cov:"2–3 weeks ago"},{q:"A hospital wing needs privacy from a busy road but also year-round daylight. Write a one-sentence concept statement for it (Intention + Force + Strategy).",cov:"4+ weeks ago"}],
- w6:[{q:"On the equinox at solar noon in Alexandria (lat ~31°N), is the sun due south, due east, or overhead? Sketch the approximate altitude angle.",cov:"last week"},{q:"Which day has the longest daytime hours in Egypt, and what is the name of that day?",cov:"last week"},{q:"Give one argument a DEVELOPER used against mandatory biodiversity requirements, and the strongest one-line rebuttal from the ENVIRONMENTALIST side.",cov:"2–3 weeks ago"},{q:"A roof garden of randomly chosen ornamental species: biodiversity design or greening? Justify in one sentence.",cov:"2–3 weeks ago"},{q:"Write a one-sentence concept statement for a library on a site with strong western sun and a quiet park to the north, using the equation (Intention + Force + Strategy).",cov:"4+ weeks ago"}],
- w7:[{q:"A floor plate is rotated 90° on the same site, same materials. Per Week 6, what happens to its cooling energy need, and why?",cov:"last week"},{q:"In one line, name the zonal-orientation move for placing heat-tolerant service spaces (stairs, stores) on a hot climate site.",cov:"last week"},{q:"Which statement about the equinox sun path is correct, per Week 5's sun-path diagram?",cov:"2–3 weeks ago"},{q:"At 4pm near the summer solstice in Alexandria, which facade of a north–south long-axis building catches the sun hardest, and why?",cov:"2–3 weeks ago"},{q:"Write a one-line design-concept statement (Intention + Force + Strategy) for a small office responding to Week 6's hot-climate orientation rule.",cov:"4+ weeks ago"}],
- w9:[{q:"Per Week 7, which statement about fixing a failing OTTV is correct?",cov:"last week"},{q:"Two buildings enclose the same volume; Building A is a compact cube, Building B is a thin slab. Which has the higher SA/V, and what does that mean for heat exchange?",cov:"last week"},{q:"Which statement matches Week 6's hot-climate orientation rule?",cov:"2–3 weeks ago"},{q:"In one line, why does an east–west long-axis building generally outperform a north–south long-axis one in a hot climate?",cov:"2–3 weeks ago"},{q:"A west-facing facade is overheating. Propose ONE biodiversity-based (Week 3) intervention that could help, and name which of the five environmental jobs it performs.",cov:"4+ weeks ago"}],
- w10:[{q:"Which statement is correct, per Week 9?",cov:"last week"},{q:"A 2 m tall south window needs shading when the solar altitude is 60°. Give the projection formula and the approximate depth.",cov:"last week"},{q:"Which statement about OTTV is correct, per Week 7?",cov:"2–3 weeks ago"},{q:"A wall is 30 m² with WWR 0.4. What is the glazing area and the opaque wall area?",cov:"2–3 weeks ago"},{q:"Using Week 5's sun-path idea, explain in one line why a west-facing window is the classic overheating problem even though a south window gets more overhead sun exposure at noon.",cov:"4+ weeks ago"}],
- w11:[{q:"ADF of a room is 1.8%. Is this within the healthy range? If not, name the two variables in the ADF formula you would change first and why.",cov:"last week"},{q:"What is the difference between daylight and sunlight, and which one do we design work-lighting around?",cov:"last week"},{q:"An east window receives sun at altitude 70° and azimuth 90° at 9am in summer. Horizontal overhang or vertical louvers — which matters more here? One line of reasoning.",cov:"2–3 weeks ago"},{q:"Without calculating, rank for heat gain: 10 m² west glazing (U=5.0), 42 m² north wall (U=0.3), 96 m² roof (U=0.54). Reasoning in one line each.",cov:"4+ weeks ago"},{q:"In the OTTV exercise, your group's hypothesis was wrong about which surface dominated. Why is the roof often underestimated?",cov:"4+ weeks ago"}],
- w12:[{q:"Which statement is correct, per Week 10?",cov:"last week"},{q:"A room's ADF comes out at 2.1%. Name two of the four ADF levers you could change first, and why.",cov:"last week"},{q:"Which device is best matched to a west-facing window, per Week 9?",cov:"2–3 weeks ago"},{q:"In one line, why does a shading device's required projection grow deeper as solar altitude drops?",cov:"2–3 weeks ago"},{q:"Write a one-line concept statement (Intention + Force + Strategy) that combines a daylight need (Week 10) with a shading need (Week 9) for a west-facing classroom.",cov:"4+ weeks ago"}],
- w13:[{q:"Which statement is correct about natural ventilation, per Weeks 11–12?",cov:"last week"},{q:"A room has an airflow rate Q = 2 m³/s and a volume of 150 m³. Calculate the ACH.",cov:"last week"},{q:"Which is a healthy ADF range, per Week 10?",cov:"2–3 weeks ago"},{q:"In one line, why does painting an external obstruction white help daylight without adding any glazing?",cov:"2–3 weeks ago"},{q:"Your project's west facade must satisfy OTTV (Week 7), shading (Week 9) and ventilation (Weeks 11–12) at the same time. Name one design conflict between two of these systems and how you would resolve it.",cov:"4+ weeks ago"}]
-};
-
-const SET_TOTALS={"w2":6,"w3":6,"w5":6,"w6":6,"w7":6,"w9":6,"w10":6,"w11":6,"w12":6};
+const CONTENT_DEFAULTS=JSON.parse(JSON.stringify(COURSE_CONTENT));
+const starterMax=wk=>((COURSE_CONTENT.starters[wk]||[]).length||5)*3;
+const setTotal=wk=>{const d=COURSE_CONTENT.sets[wk];return d?d.problems.length:0;};
 
 const STOPWORDS=new Set(['this','that','with','from','have','still','really','because','which','about','what','when','where','their','there','they','them','then','than','were','would','could','should','into','only','also','just','some','more','most','very','much','many','does','doing','done','being','been','here','your','ours','mine','over','under','again','once','each','both','same','such','other','another','after','before','between','during','while','even','like','know','sure','think','trying','confused','maybe','kind','sort','part','make','makes','made','need','needs','wasn','isn','didn','don','won','cant','dont']);
 
@@ -483,12 +509,14 @@ function summarize(uid,data){
 let usersRef=null, liveTimer=null, liveSnap=null;
 function applyUsers(snap){
   const open=[...document.querySelectorAll('tr.detail:not([hidden])')].map(e=>e.id);
+  const openAns=[...document.querySelectorAll('details[data-k][open]')].map(e=>e.dataset.k);
   rows=[];
   snap.forEach(ch=>{const v=ch.val();if(v&&v.data)rows.push(summarize(ch.key,v.data));});
   render();
   open.forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=false;});
   pickLatestWeek();
   renderAnalytics();
+  openAns.forEach(k=>{const e=document.querySelector(`details[data-k="${k}"]`);if(e)e.open=true;});
   const st=document.getElementById('liveStatus'); if(st)st.textContent='● Live · updated '+new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 }
 function load(){
@@ -499,7 +527,7 @@ function load(){
   let first=true;
   usersRef=db.ref(`${APP_KEY}/users`);
   usersRef.on('value',snap=>{
-    if(first){ first=false; applyUsers(snap); loadMessages(); loadLocks(); loadTaskLocks(); return; }
+    if(first){ first=false; applyUsers(snap); loadMessages(); loadLocks(); loadTaskLocks(); loadContent(); return; }
     liveSnap=snap;
     if(!liveTimer)liveTimer=setTimeout(()=>{liveTimer=null;applyUsers(liveSnap);},5000);
   },e=>{
@@ -561,17 +589,27 @@ function detailHtml(r){
   const wk=WEEK_MAP.map(w=>{
     const ch=w.chapters[0], bits=[];
     const pr=ch&&d.prep&&d.prep[ch]; if(pr)bits.push('Prep quiz: '+(pr.passed?'passed':'not passed')+' ('+(pr.attempts||0)+'x)');
-    const st=w.starterKey&&d.starter&&d.starter[w.starterKey]; if(st&&typeof st.total==='number')bits.push('Starter: '+st.total+'/15');
+    const st=w.starterKey&&d.starter&&d.starter[w.starterKey]; if(st&&typeof st.total==='number')bits.push('Starter: '+st.total+'/'+starterMax(w.starterKey));
     const hy=ch&&d.hyp&&d.hyp[ch]; if(hy&&hy.text)bits.push('Hypothesis: “'+esc(hy.text)+'”');
     const ex=ch&&d.exit&&d.exit[ch]; if(ex&&(ex.transfer||ex.muddiest))bits.push('Exit ticket: done');
-    const sp=w.setKey&&d.setp&&d.setp[w.setKey]; if(sp)bits.push('Practice set: '+(sp.attempted||[]).length+'/'+(SET_TOTALS[w.setKey]||6));
-    return bits.length?`<p class="wk-work"><b>${esc(w.label)}</b> — ${bits.join(' · ')}</p>`:'';
+    const sp=w.setKey&&d.setp&&d.setp[w.setKey]; if(sp)bits.push('Practice set: '+(sp.attempted||[]).length+'/'+setTotal(w.setKey));
+    const stHtml=st?starterWorkHtml(r.uid,w.starterKey,st):'';
+    return bits.length?`<p class="wk-work"><b>${esc(w.label)}</b> — ${bits.join(' · ')}</p>${stHtml}`:'';
   }).join('')||'<p class="muted">No weekly work yet.</p>';
   return `<div class="detail-inner">
     <div><h3>📅 Weekly work</h3>${wk}<h3 style="margin-top:14px">✍ Written answers (${ans.length})</h3>${ansHtml}<h3 style="margin-top:14px">⌨ Writing activity</h3>${wlHtml(r)}<h3 style="margin-top:14px">Chapter activity</h3><p class="muted" style="font-size:.8rem">${cs}</p></div>
     <div><h3>✦ Live Assistant chat (${userCount} student message${userCount===1?'':'s'})</h3><div class="chatlog">${chatHtml}</div>
     <h3 style="margin-top:14px">🕑 Activity timeline</h3><div class="tl">${evHtml}</div></div>
   </div>`;
+}
+const SCORE_TAG={0:'wrong',1.5:'partial',3:'right'};
+function starterWorkHtml(uid,wk,st){
+  const qs=COURSE_CONTENT.starters[wk]||[];
+  const items=(st.answers||[]).map((a,i)=>{
+    const tag=SCORE_TAG[st.scores&&st.scores[i]];
+    return `<div class="ans"><div class="k">Q${i+1}${qs[i]?'. '+esc(qs[i].q):''}</div>${tag?`<span class="sa-tag ${tag}">${tag}</span>`:''}<p dir="auto">${esc(a)||'<span class="muted">No answer</span>'}</p></div>`;
+  }).join('');
+  return items?`<details class="starter-work" data-k="sw-${uid}-${wk}"><summary>Starter answers</summary>${items}</details>`:'';
 }
 function toggleDetail(uid){const el=document.getElementById('d-'+uid);if(el)el.hidden=!el.hidden;}
 
@@ -593,7 +631,8 @@ function earlyWarningRows(){
     const hypD=chId&&d.hyp&&d.hyp[chId];
     const exitD=chId&&d.exit&&d.exit[chId];
     const setD=w.setKey&&d.setp&&d.setp[w.setKey];
-    const setTotal=w.setKey?(SET_TOTALS[w.setKey]||6):0;
+    const setN=w.setKey?setTotal(w.setKey):0;
+    const stMax=w.starterKey?starterMax(w.starterKey):15;
 
     const prep = !chId ? {txt:'—',cls:''}
       : (!prepD||!prepD.attempts) ? {txt:'Not started',cls:'bad'}
@@ -603,9 +642,9 @@ function earlyWarningRows(){
     const starterTotal = (starterD&&typeof starterD.total==='number') ? starterD.total : null;
     const starter = !w.starterKey ? {txt:'—',cls:''}
       : starterTotal===null ? {txt:'Not started',cls:'bad'}
-      : starterTotal>=10 ? {txt:starterTotal+'/15',cls:'good'}
-      : starterTotal>=6 ? {txt:starterTotal+'/15',cls:'warn'}
-      : {txt:starterTotal+'/15',cls:'bad'};
+      : starterTotal>=stMax*2/3 ? {txt:starterTotal+'/'+stMax,cls:'good'}
+      : starterTotal>=stMax*0.4 ? {txt:starterTotal+'/'+stMax,cls:'warn'}
+      : {txt:starterTotal+'/'+stMax,cls:'bad'};
 
     const hyp = !chId ? {txt:'—',cls:''}
       : (hypD&&hypD.text) ? {txt:'Committed',cls:'good'}
@@ -617,9 +656,9 @@ function earlyWarningRows(){
 
     const setDone = setD ? (setD.attempted||[]).length : 0;
     const setC = !w.setKey ? {txt:'—',cls:''}
-      : setDone>=setTotal ? {txt:setDone+'/'+setTotal,cls:'good'}
-      : setDone>0 ? {txt:setDone+'/'+setTotal,cls:'warn'}
-      : {txt:'0/'+setTotal,cls:'bad'};
+      : setDone>=setN ? {txt:setDone+'/'+setN,cls:'good'}
+      : setDone>0 ? {txt:setDone+'/'+setN,cls:'warn'}
+      : {txt:'0/'+setN,cls:'bad'};
 
     const cells=[prep,starter,hyp,exit,setC];
     const badCount=cells.filter(c=>c.cls==='bad').length;
@@ -672,15 +711,15 @@ function renderPrepQuiz(){
   const wrap=document.getElementById('prepAnalytics'); if(!wrap)return;
   const lbl=document.getElementById('prepWeekLabel'); if(lbl)lbl.textContent=w.label;
   const chId=w.chapters&&w.chapters[0];
-  const stems=chId&&PREP_STEMS[chId];
+  const stems=chId&&COURSE_CONTENT.prep[chId]&&COURSE_CONTENT.prep[chId].map(x=>x.q);
   if(!chId||!stems){wrap.innerHTML='<p class="muted">No prep quiz for this week.</p>';return;}
   const attemptedRows=rows.filter(r=>r.data&&r.data.prep&&r.data.prep[chId]&&r.data.prep[chId].attempts);
   const n=attemptedRows.length;
   if(!n){wrap.innerHTML='<p class="muted">No prep-quiz attempts logged yet for this chapter.</p>';return;}
-  const missCounts=[0,0,0,0,0];
+  const missCounts=stems.map(()=>0);
   attemptedRows.forEach(r=>{
     const ftw=r.data.prep[chId].firstTryWrong||[];
-    ftw.forEach(qi=>{ if(qi>=0&&qi<5)missCounts[qi]++; });
+    ftw.forEach(qi=>{ if(qi>=0&&qi<stems.length)missCounts[qi]++; });
   });
   const rowsHtml=stems.map((q,i)=>{
     const pct=Math.round(missCounts[i]/n*100);
@@ -702,20 +741,20 @@ function renderStarterAnalysis(){
   const wrap=document.getElementById('starterAnalytics'); if(!wrap)return;
   const lbl=document.getElementById('starterWeekLabel'); if(lbl)lbl.textContent=w.label;
   const wk=w.starterKey;
-  const stems=wk&&STARTER_STEMS[wk];
+  const stems=wk&&COURSE_CONTENT.starters[wk];
   if(!wk||!stems){wrap.innerHTML='<p class="muted">No retrieval starter for this week.</p>';return;}
   const submitted=rows.filter(r=>r.data&&r.data.starter&&r.data.starter[wk]);
   if(!submitted.length){wrap.innerHTML='<p class="muted">No starters submitted yet for this week.</p>';return;}
   wrap.innerHTML=stems.map((item,i)=>{
     let wrongN=0,partN=0,rightN=0;
-    const sampleAnswers=[];
+    const studentAnswers=[];
     submitted.forEach(r=>{
       const s=r.data.starter[wk];
       const sc=s.scores&&s.scores[i];
       const ans=(s.answers&&s.answers[i])||'';
-      if(sc===0){wrongN++; if(ans.trim())sampleAnswers.push({tag:'wrong',text:ans});}
-      else if(sc===1.5){partN++; if(ans.trim())sampleAnswers.push({tag:'partial',text:ans});}
-      else if(sc===3){rightN++; if(ans.trim())sampleAnswers.push({tag:'right',text:ans});}
+      if(sc===0){wrongN++; if(ans.trim())studentAnswers.push({tag:'wrong',text:ans,name:r.name,sid:r.studentId});}
+      else if(sc===1.5){partN++; if(ans.trim())studentAnswers.push({tag:'partial',text:ans,name:r.name,sid:r.studentId});}
+      else if(sc===3){rightN++; if(ans.trim())studentAnswers.push({tag:'right',text:ans,name:r.name,sid:r.studentId});}
     });
     const total=wrongN+partN+rightN;
     const wp=total?wrongN/total*100:0, pp=total?partN/total*100:0, rp=total?rightN/total*100:0;
@@ -732,12 +771,12 @@ function renderStarterAnalysis(){
       else if(errRate>=20) resolution=`<div class="resolution action"><span class="res-kind">Address in debrief</span>Mean self-score ${meanScore.toFixed(1)}/3 — worth a quick pass in the debrief.</div>`;
       else resolution=`<div class="resolution ok"><span class="res-kind">On track</span>Mean self-score ${meanScore.toFixed(1)}/3 — no action needed.</div>`;
     }
-    const sampleN=Math.min(3,sampleAnswers.length);
-    const sampleHtml = sampleN ? `<details class="answers"><summary>View ${sampleN} sample typed answer${sampleN===1?'':'s'}</summary>
-      <ul class="sample-ans">${sampleAnswers.slice(0,3).map(a=>`<li><span class="sa-tag ${a.tag}">${a.tag}</span>${esc(a.text)}</li>`).join('')}</ul>
+    studentAnswers.sort((a,b)=>a.name.localeCompare(b.name));
+    const sampleHtml = studentAnswers.length ? `<details class="answers" data-k="st-${wk}-${i}"><summary>View all ${studentAnswers.length} answer${studentAnswers.length===1?'':'s'} by student</summary>
+      <ul class="sample-ans">${studentAnswers.map(a=>`<li><span class="sa-tag ${a.tag}">${a.tag}</span><span class="sa-who" dir="auto">${esc(a.name)}</span><span class="sa-sid">${esc(a.sid)}</span><span class="sa-txt" dir="auto">${esc(a.text)}</span></li>`).join('')}</ul>
     </details>` : '';
     return `<div class="starter-card">
-      <p class="sc-q">Q${i+1}. ${esc(item.q)} <span style="font-weight:400;color:var(--ink-soft)">— ${esc(item.cov)}</span></p>
+      <p class="sc-q">Q${i+1}. ${esc(item.q)} <span style="font-weight:400;color:var(--ink-soft)">— ${esc(item.covLabel)}</span></p>
       <p class="sc-meta">Self-score distribution (n=${total})</p>
       ${distHtml}
       <div class="dist-legend"><span>✗ Wrong · ${wrongN}</span><span>◔ Partial · ${partN}</span><span>✓ Right · ${rightN}</span></div>
@@ -876,6 +915,197 @@ function setTaskDue(k,inp){
   saveTaskLock(k,v,k.replace('_',' · ')+(v.due?' deadline set to '+new Date(v.due).toLocaleString()+'.':' deadline removed.'));
 }
 
+/* ===== Pages: #dashboard, #controls, #editor ===== */
+const PAGES={dashboard:'Student Usage Dashboard',controls:'Controls',editor:'Editor'};
+function showPage(focus){
+  const p=PAGES[location.hash.slice(1)]?location.hash.slice(1):'dashboard';
+  Object.keys(PAGES).forEach(k=>{gid('page-'+k).hidden=k!==p;});
+  document.querySelectorAll('.page-nav a').forEach(a=>{if(a.dataset.page===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  document.title='IED Book — '+PAGES[p];
+  if(focus){const t=document.querySelector('#page-'+p+' .page-title');if(t)t.focus();window.scrollTo(0,0);}
+}
+window.addEventListener('hashchange',()=>showPage(true));
+
+/* ===== Editor: iedbook/settings/content/{section}/{key} replaces that item's default ===== */
+const ED_SECS=[['prep','Prep quiz'],['starters','Retrieval starter'],['sets','Practice set'],['challenges','Opening challenge'],['exits','Exit ticket'],['primers','10-minute primer']];
+const COV_LABEL={rec1:'last week',rec2:'2–3 weeks ago',rec3:'4+ weeks ago'};
+let contentEdits={},edDraft=null,edDirty=false,edLoaded=false;
+const edClone=o=>JSON.parse(JSON.stringify(o));
+const edSecV=()=>gid('edSec').value, edKeyV=()=>gid('edKey').value;
+const edItems=()=>edSecV()==='sets'?edDraft.problems:edDraft;
+const edIsList=()=>['prep','starters','sets'].includes(edSecV());
+async function loadContent(){
+  try{
+    contentEdits=(await db.ref(`${APP_KEY}/settings/content`).get()).val()||{};
+    applyContentOverrides(contentEdits);
+    edLoaded=true; renderAnalytics();
+    gid('edSec').innerHTML=ED_SECS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+    edPick(true,true);
+  }catch(e){ gid('edForm').innerHTML='<p class="muted">Could not load saved edits, so editing is off: '+esc(e.message)+'</p>'; }
+}
+function edKeyLabel(k){
+  if(k[0]==='w')return 'Week '+k.slice(1);
+  const ws=chWeeks(k); return 'Chapter '+k.slice(2)+(ws.length?' — '+ws.map(w=>w.label).join(', '):'');
+}
+let edLast=null;
+function edPick(secChanged,force){
+  if(!force&&edDirty&&!confirm('Discard your unsaved changes?')){ gid('edSec').value=edLast[0]; edFillKeys(); gid('edKey').value=edLast[1]; return; }
+  if(secChanged)edFillKeys();
+  edLast=[edSecV(),edKeyV()];
+  edDraft=edClone(COURSE_CONTENT[edSecV()][edKeyV()]); edSetDirty(false); edStat(''); edRender();
+}
+function edFillKeys(){ gid('edKey').innerHTML=Object.keys(COURSE_CONTENT[edSecV()]).map(k=>`<option value="${k}">${esc(edKeyLabel(k))}</option>`).join(''); }
+function edSetDirty(v){ edDirty=v; }
+function edStat(t,c){ const s=gid('edStatus'); s.textContent=t; s.className='cmp-status'+(c?' '+c:''); }
+window.addEventListener('beforeunload',e=>{if(edDirty){e.preventDefault();e.returnValue='';}});
+const edGet=path=>path.split('.').reduce((o,k)=>o==null?o:o[k],edDraft);
+function edSet(path,v){ const ks=path.split('.'),last=ks.pop(); ks.reduce((o,k)=>o[k],edDraft)[last]=v; }
+function edField(path,label,opts){
+  opts=opts||{}; const id='ed-'+path.replace(/\./g,'-'); let v=edGet(path); if(opts.lines)v=(v||[]).join('\n');
+  const a=`id="${id}" data-p="${path}" dir="auto"${opts.lines?' data-lines="1"':''}`;
+  return `<label class="lbl" for="${id}">${esc(label)}</label>`+(opts.line?`<input type="text" ${a} value="${esc(v||'')}">`:`<textarea ${a}${opts.tall?' class="tall"':''}>${esc(v||'')}</textarea>`);
+}
+function edOptsHtml(i,base,correctKey){
+  const opts=edGet(base+'.opts')||[], cur=edGet(base+'.'+correctKey);
+  return `<fieldset style="border:0;padding:0;margin:10px 0 0"><legend style="font-weight:600;font-size:.82rem">Options — select the correct one</legend>`+opts.map((_,j)=>`<div class="ed-opt">
+    <input type="radio" name="edC-${i}" ${cur===j?'checked':''} data-correct="${base}.${correctKey}" value="${j}" aria-label="Option ${j+1} is correct">
+    <input type="text" data-p="${base}.opts.${j}" dir="auto" aria-label="Option ${j+1} text" value="${esc(opts[j])}">
+    <button type="button" class="btn btn-ghost" data-act="delopt" data-i="${i}" data-j="${j}" aria-label="Remove option ${j+1}">✕</button></div>`).join('')+
+    `<button type="button" class="btn btn-ghost" data-act="addopt" data-i="${i}">+ Add option</button></fieldset>`;
+}
+function edItemHtml(i,n){
+  const sec=edSecV(); const base=sec==='sets'?'problems.'+i:String(i); const p=edGet(base); let f='';
+  if(sec==='prep'){
+    f=edField(base+'.q','Question')+edOptsHtml(i,base,'a')+edField(base+'.why','Explanation shown after answering');
+  }else if(sec==='starters'){
+    f=edField(base+'.q','Question')+edField(base+'.model','Model answer')+
+      `<label class="lbl" for="edCov-${i}">Covers</label><select id="edCov-${i}" data-cov="${base}">${Object.entries(COV_LABEL).map(([k,l])=>`<option value="${k}" ${p.cov===k?'selected':''}>${l}</option>`).join('')}</select>`;
+  }else{
+    f=`<label class="lbl" for="edType-${i}">Question type</label><select id="edType-${i}" data-type="${i}">${[['mcq','Multiple choice'],['short','Short answer'],['handwritten','Handwritten']].map(([k,l])=>`<option value="${k}" ${p.type===k?'selected':''}>${l}</option>`).join('')}</select>`+
+      edField(base+'.kind','Label (e.g. current topic, review W1)',{line:1})+edField(base+'.q','Question');
+    if(p.type==='mcq')f+=edOptsHtml(i,base,'correct');
+    if(p.type==='short')f+=edField(base+'.accept','Accepted answers — one per line (case is ignored)',{lines:1});
+    if(p.type==='handwritten')f+=edField(base+'.rubric.setup','Rubric: setup')+edField(base+'.rubric.execution','Rubric: execution')+edField(base+'.rubric.interpretation','Rubric: interpretation');
+    else f+=edField(base+'.solution','Worked solution');
+  }
+  return `<section class="ed-card"><div class="ed-card-head"><h2>Question ${n}</h2>
+    <button type="button" class="btn btn-ghost" data-act="up" data-i="${i}" ${i===0?'disabled':''} aria-label="Move question ${n} up">↑</button>
+    <button type="button" class="btn btn-ghost" data-act="down" data-i="${i}" ${i===edItems().length-1?'disabled':''} aria-label="Move question ${n} down">↓</button>
+    <button type="button" class="btn btn-ghost" data-act="del" data-i="${i}" aria-label="Delete question ${n}">Delete</button></div>${f}</section>`;
+}
+function edSubmitted(){
+  const s=edSecV(),k=edKeyV();
+  return rows.filter(r=>{const d=r.data||{};
+    if(s==='prep')return d.prep&&d.prep[k]&&d.prep[k].attempts;
+    if(s==='starters')return d.starter&&d.starter[k];
+    return false;}).length;
+}
+function edRender(){
+  const s=edSecV(); let h='';
+  if(s==='primers')h=`<section class="ed-card">${edField('title','Title',{line:1})}${edField('html','Primer text (HTML, such as <p> and <b>, is allowed)',{tall:1})}</section>`;
+  else if(s==='challenges')h=`<section class="ed-card">${edField('title','Title',{line:1})}${edField('prompt','Challenge prompt')}</section>`;
+  else if(s==='exits')h=`<section class="ed-card">${edField('transfer','Transfer question')}</section>`;
+  else{
+    if(s==='sets')h+=`<section class="ed-card">${edField('meta','Set description',{line:1})}</section>`;
+    h+=edItems().map((_,i)=>edItemHtml(i,i+1)).join('')+`<p><button type="button" class="btn btn-ghost" data-act="add">+ Add question</button></p>`;
+  }
+  gid('edForm').innerHTML=h;
+  const n=edSubmitted();
+  gid('edNotice').innerHTML=n?`<div class="notice">${n} student${n===1?' has':'s have'} already answered this. Rewording is safe, but moving, adding or deleting questions shifts their saved answers and scores onto different question numbers.</div>`:'';
+  gid('edReset').disabled=!(contentEdits[s]&&contentEdits[s][edKeyV()]);
+}
+function edBlank(){
+  const s=edSecV();
+  if(s==='prep')return {q:'',opts:['',''],a:0,why:''};
+  if(s==='starters')return {cov:'rec1',covLabel:COV_LABEL.rec1,q:'',model:''};
+  return {n:Math.max(0,...edItems().map(p=>p.n))+1,kind:'current topic',type:'mcq',q:'',opts:['',''],correct:0,solution:''}; // n stays with the problem: saved answers are keyed by it
+}
+function edApplyType(p,t){
+  p.type=t;
+  if(t==='mcq'){p.opts=p.opts||['',''];if(typeof p.correct!=='number')p.correct=0;}
+  if(t==='short')p.accept=p.accept||[];
+  if(t==='handwritten')p.rubric=p.rubric||{setup:'',execution:'',interpretation:''};
+  else if(p.solution==null)p.solution='';
+}
+function edAct(btn){
+  const a=btn.dataset.act,i=+btn.dataset.i,j=+btn.dataset.j,L=edIsList()?edItems():null,sec=edSecV();
+  const ck=sec==='prep'?'a':'correct';
+  if(a==='add')L.push(edBlank());
+  if(a==='del'){ if(L.length<2){edStat('A quiz needs at least one question.','bad');return;} if(!confirm('Delete question '+(i+1)+'?'))return; L.splice(i,1); }
+  if(a==='up')[L[i-1],L[i]]=[L[i],L[i-1]];
+  if(a==='down')[L[i+1],L[i]]=[L[i],L[i+1]];
+  if(a==='addopt')L[i].opts.push('');
+  if(a==='delopt'){ const q=L[i]; if(q.opts.length<3){edStat('A multiple-choice question needs at least two options.','bad');return;}
+    q.opts.splice(j,1); if(q[ck]===j)q[ck]=0; else if(q[ck]>j)q[ck]--; }
+  edSetDirty(true); edStat('Unsaved changes.'); edRender();
+  const sel=a==='add'?'[data-act="add"]':`[data-act="${a}"][data-i="${a==='up'?i-1:a==='down'?i+1:i}"]`;
+  const nx=document.querySelector('#edForm '+sel+':not([disabled])')||document.querySelector('#edForm [data-act="add"]'); if(nx)nx.focus();
+}
+function edValidate(){
+  const miss=(path,what)=>{const v=edGet(path);return (Array.isArray(v)?v.length:String(v==null?'':v).trim())?null:{path,what};};
+  const s=edSecV(); let need=[];
+  if(s==='primers')need=[['title','title'],['html','primer text']];
+  else if(s==='challenges')need=[['title','title'],['prompt','prompt']];
+  else if(s==='exits')need=[['transfer','transfer question']];
+  else{
+    if(s==='sets')need.push(['meta','set description']);
+    edItems().forEach((p,i)=>{
+      const b=s==='sets'?'problems.'+i:String(i),N='question '+(i+1);
+      need.push([b+'.q',N+' text']);
+      if(s==='starters')need.push([b+'.model',N+' model answer']);
+      if(s==='prep'){need.push([b+'.why',N+' explanation']);p.opts.forEach((_,j)=>need.push([b+'.opts.'+j,N+' option '+(j+1)]));}
+      if(s==='sets'){
+        need.push([b+'.kind',N+' label']);
+        if(p.type==='mcq')p.opts.forEach((_,j)=>need.push([b+'.opts.'+j,N+' option '+(j+1)]));
+        if(p.type==='short'){p.accept=(p.accept||[]).map(x=>x.trim()).filter(Boolean);need.push([b+'.accept',N+' accepted answers']);}
+        if(p.type==='handwritten')['setup','execution','interpretation'].forEach(k=>need.push([b+'.rubric.'+k,N+' rubric '+k]));
+        else need.push([b+'.solution',N+' worked solution']);
+      }
+    });
+  }
+  for(const [p,w] of need){const e=miss(p,w);if(e)return e;}
+  return null;
+}
+function edStrip(){ // only the fields of the chosen type go to the database
+  if(edSecV()!=='sets')return;
+  edDraft.problems.forEach(p=>{
+    if(p.type!=='mcq'){delete p.opts;delete p.correct;}
+    if(p.type!=='short')delete p.accept;
+    if(p.type!=='handwritten')delete p.rubric; else delete p.solution;
+  });
+}
+async function edStore(val,msg){
+  const s=edSecV(),k=edKeyV(); gid('edSave').disabled=true;
+  try{
+    await db.ref(`${APP_KEY}/settings/content/${s}/${k}`).set(val);
+    contentEdits[s]=contentEdits[s]||{};
+    if(val)contentEdits[s][k]=val; else delete contentEdits[s][k];
+    COURSE_CONTENT[s][k]=edClone(val||CONTENT_DEFAULTS[s][k]);
+    edDraft=edClone(COURSE_CONTENT[s][k]); edSetDirty(false); edRender(); renderAnalytics(); edStat(msg,'good');
+  }catch(e){ edStat('Could not save: '+e.message,'bad'); }
+  gid('edSave').disabled=false;
+}
+function edSaveNow(){
+  if(!edLoaded)return;
+  const e=edValidate();
+  if(e){ edRender(); edStat('Fill in '+e.what+' before saving.','bad'); const el=document.querySelector(`#edForm [data-p="${e.path}"]`); if(el)el.focus(); return; }
+  edStrip(); edStore(edClone(edDraft),'Saved. Students see this the next time they open or reload the book.');
+}
+function edDiscard(){ if(!edLoaded||!edDirty)return; if(confirm('Discard your unsaved changes?')){edDraft=edClone(COURSE_CONTENT[edSecV()][edKeyV()]);edSetDirty(false);edRender();edStat('Changes discarded.');} }
+function edReset(){ if(confirm('Replace this with the original text? Your edits to it will be lost.'))edStore(null,'Reset to the original.'); }
+document.addEventListener('DOMContentLoaded',()=>{
+  const f=gid('edForm');
+  f.addEventListener('input',e=>{const t=e.target; if(!t.dataset.p)return; edSet(t.dataset.p,t.dataset.lines?t.value.split('\n'):t.value); edSetDirty(true); edStat('Unsaved changes.');});
+  f.addEventListener('change',e=>{const t=e.target;
+    if(t.dataset.correct){edSet(t.dataset.correct,+t.value);}
+    else if(t.dataset.cov){const q=edGet(t.dataset.cov);q.cov=t.value;q.covLabel=COV_LABEL[t.value];}
+    else if(t.dataset.type){edApplyType(edDraft.problems[+t.dataset.type],t.value);edRender();const n=gid(t.id);if(n)n.focus();}
+    else return;
+    edSetDirty(true); edStat('Unsaved changes.');});
+  f.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)edAct(b);});
+  showPage(false);
+});
+
 /* ===== Writing activity (appData.writeLog) shown in each student's detail panel ===== */
 const WL_STORE={};
 function wlLabel(id){
@@ -930,6 +1160,62 @@ async function deleteStudent(uid,btn){
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
 /* ===== Export to Excel (multi-sheet) ===== */
+/* Built from what each student actually stored, so answers to questions later edited or deleted are still exported */
+function quizAnswerSheets(){
+  const when=ts=>ts?new Date(ts).toLocaleString():'';
+  const who=r=>({Name:r.name,'Student ID':r.studentId,Email:r.email});
+  const prep=[],starter=[],sets=[],hyp=[],exit=[];
+  const optText=(q,key,i)=>{const o=q&&q.opts&&q.opts[i];return o==null?(i==null?'':'Option '+(i+1)):o;};
+  rows.forEach(r=>{
+    const d=r.data||{};
+    Object.entries(d.prep||{}).forEach(([ch,p])=>{
+      if(!p)return;
+      const qs=COURSE_CONTENT.prep[ch]||[], wrong=p.firstTryWrong||[];
+      const n=Math.max(qs.length,(p.lastAnswers||[]).length,...wrong.map(i=>i+1));
+      for(let i=0;i<n;i++){
+        const q=qs[i], first=p.firstAnswers&&p.firstAnswers[i], last=p.lastAnswers&&p.lastAnswers[i];
+        prep.push({...who(r),Chapter:ch,Question:i+1,'Question text':q?q.q:'',
+          'First answer':first==null?'Not recorded':optText(q,'a',first),
+          'First try':wrong.includes(i)?'Wrong':'Correct',
+          'Latest answer':last==null?'Not recorded':optText(q,'a',last),
+          'Correct answer':q?optText(q,'a',q.a):'',Attempts:p.attempts||0,Passed:p.passed?'Yes':'No',Submitted:when(p.ts)});
+      }
+    });
+    Object.entries(d.starter||{}).forEach(([wk,s])=>{
+      if(!s)return;
+      const qs=COURSE_CONTENT.starters[wk]||[];
+      const n=Math.max((s.answers||[]).length,(s.scores||[]).length);
+      for(let i=0;i<n;i++){
+        const sc=s.scores&&s.scores[i];
+        starter.push({...who(r),Week:wk,Question:i+1,'Question text':qs[i]?qs[i].q:'','Answer':(s.answers&&s.answers[i])||'',
+          'Self-score':sc==null?'':sc,'Self-assessment':SCORE_TAG[sc]||'','Model answer':qs[i]?qs[i].model:'','Total self-score':s.total==null?'':s.total,Submitted:when(s.ts)});
+      }
+    });
+    Object.entries(d.setp||{}).forEach(([wk,s])=>{
+      if(!s)return;
+      const set=COURSE_CONTENT.sets[wk], probs=set?set.problems:[], attempted=s.attempted||[], ans=s.answers||{};
+      const ns=[...new Set([...probs.map(p=>p.n),...attempted,...Object.keys(ans).filter(k=>ans[k]!=null).map(Number)])].sort((a,b)=>a-b);
+      ns.forEach(n=>{
+        const p=probs.find(x=>x.n===n), a=ans[n]; let text='',ok='';
+        if(p&&p.type==='mcq'&&a!=null){text=optText(p,'correct',a);ok=attempted.includes(n)?(a===p.correct?'Correct':'Wrong'):'Not checked';}
+        else if(p&&p.type==='short'&&a!=null){text=a;const norm=x=>String(x).trim().toLowerCase().replace(/\s+/g,' ');ok=attempted.includes(n)?((p.accept||[]).some(x=>norm(x)===norm(a))?'Correct':'Wrong'):'Not checked';}
+        else if(a!=null)text=a;
+        if(p&&p.type==='handwritten')text=attempted.includes(n)?'Marked as submitted on paper':'';
+        if(!text&&!attempted.includes(n))return;
+        sets.push({...who(r),Week:wk,Problem:n,Type:p?p.type:'','Question text':p?p.q:'',Answer:text,Result:ok,Attempted:attempted.includes(n)?'Yes':'No',Saved:when(s.ts)});
+      });
+    });
+    Object.entries(d.hyp||{}).forEach(([ch,h])=>{ if(h&&h.text)hyp.push({...who(r),Chapter:ch,Challenge:(COURSE_CONTENT.challenges[ch]||{}).title||'',Hypothesis:h.text,Saved:when(h.ts)}); });
+    Object.entries(d.exit||{}).forEach(([ch,e])=>{ if(e&&(e.transfer||e.muddiest))exit.push({...who(r),Chapter:ch,'Transfer question':(COURSE_CONTENT.exits[ch]||{}).transfer||'','Transfer answer':e.transfer||'','Muddiest point':e.muddiest||'',Submitted:when(e.ts)}); });
+  });
+  return {
+    'Prep Quizzes':{data:prep,cols:[22,12,24,8,8,50,30,9,30,30,8,7,20]},
+    'Starters':{data:starter,cols:[22,12,24,6,8,50,50,9,12,50,10,20]},
+    'Practice Sets':{data:sets,cols:[22,12,24,6,8,11,50,40,11,9,20]},
+    'Opening Challenges':{data:hyp,cols:[22,12,24,8,28,60,20]},
+    'Exit Tickets':{data:exit,cols:[22,12,24,8,50,50,50,20]}
+  };
+}
 function exportExcel(){
   if(!rows.length){alert('No data to export yet.');return;}
   const wb=XLSX.utils.book_new();
@@ -956,6 +1242,12 @@ function exportExcel(){
   const chats=[];
   rows.forEach(r=>{const ms=(Array.isArray(r.data.chatLog)&&r.data.chatLog.length)?r.data.chatLog:((r.data.chat&&r.data.chat.messages)||[]);ms.forEach(m=>{if(m.role==='divider')return;chats.push({Name:r.name,'Student ID':r.studentId,Role:m.role==='user'?'Student':'Assistant',Message:m.content,Time:m.ts?new Date(m.ts).toLocaleString():''});});});
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(chats.length?chats:[{Note:'No chats yet'}]),'Chats');
+  // Sheets 6-10: every quiz answer, one row per student per question
+  Object.entries(quizAnswerSheets()).forEach(([title,{data,cols}])=>{
+    const ws=XLSX.utils.json_to_sheet(data.length?data:[{Note:'No submissions yet'}]);
+    if(data.length)ws['!cols']=cols.map(wch=>({wch}));
+    XLSX.utils.book_append_sheet(wb,ws,title);
+  });
   const stamp=new Date().toISOString().slice(0,10);
   XLSX.writeFile(wb,`EAR3301_book_usage_${stamp}.xlsx`);
 }
