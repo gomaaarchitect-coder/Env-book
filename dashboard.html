@@ -94,6 +94,7 @@ tbody tr:hover{background:#F8FBF9}
 .lock-grid{display:flex;flex-wrap:wrap;gap:8px}
 .lock-btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;padding:10px 14px;font-weight:700;font-size:.84rem;min-height:44px}
 .lock-btn[aria-pressed="true"]{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.lock-btn[disabled]{cursor:not-allowed}
 .wk-work{font-size:.82rem;margin:0 0 6px}
 .page-nav{display:flex;gap:6px;padding:8px 22px 0;border-bottom:1px solid var(--line);overflow-x:auto}
 .page-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font-family:'Space Grotesk';font-weight:700;color:var(--ink-soft);text-decoration:none;border-bottom:3px solid transparent}
@@ -102,7 +103,11 @@ tbody tr:hover{background:#F8FBF9}
 .page-title:focus{outline:none}
 .ed-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}
 .ed-card-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
-.ed-card-head h2{margin:0;flex:1;font-size:1rem;min-width:120px}
+.ed-card-head h3{margin:0;flex:1;font-size:.95rem;min-width:120px}
+.ed-panel{border-left:5px solid var(--accent);padding:0 0 0 14px;margin:0 0 28px}
+.ed-panel-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.ed-panel-head h2{margin:0;flex:1;font-size:1.12rem;min-width:180px}
+.ed-flag{font-size:.78rem;font-weight:700;color:var(--warn)}
 .ed-card label.lbl{display:block;font-weight:600;font-size:.82rem;margin:10px 0 4px}
 .ed-card input[type=text],.ed-card textarea,.ed-card select{width:100%;padding:10px 12px;border:1px solid #8A94A3;border-radius:9px;font:inherit;min-height:44px}
 .ed-card textarea{min-height:76px;resize:vertical}
@@ -413,7 +418,7 @@ details.answers summary:hover{color:var(--accent)}
 
     <section class="dash-sec" id="sec-tasklocks">
       <h2>Lock / unlock tasks &amp; deadlines</h2>
-      <p class="lede">Close any single task in a chapter, or set a deadline after which it closes automatically. Students keep their saved work and see a 🔒 or ⏰ notice. Times are your local time.</p>
+      <p class="lede">Close any single task in a chapter, or set a deadline after which it closes automatically. Students keep their saved work and see a 🔒 or ⏰ notice. Times are your local time. All tasks of a locked week are closed; unlock the week to manage them one by one.</p>
       <div style="overflow-x:auto"><table class="tl-table" id="taskLockTable"><tbody><tr><td class="muted">Sign in to load…</td></tr></tbody></table></div>
       <div class="cmp-status" id="taskLockStatus" role="status" aria-live="polite"></div>
     </section>
@@ -421,19 +426,15 @@ details.answers summary:hover{color:var(--accent)}
 
   <div class="wrap" id="page-editor" hidden>
     <h1 class="page-title" tabindex="-1">Editor</h1>
-    <p class="muted">Change what students see in each quiz. Saved edits reach a student the next time they open or reload the book. The original text stays available through “Reset to original”.</p>
+    <p class="muted">Pick a week to review and edit everything students do that week. Saved edits reach a student the next time they open or reload the book. Each item keeps its original text through “Reset to original”.</p>
     <div class="controls">
-      <label for="edSec" style="font-weight:700;font-size:.86rem">Content</label>
-      <select id="edSec" onchange="edPick(true)"></select>
-      <label for="edKey" style="font-weight:700;font-size:.86rem">Chapter / week</label>
-      <select id="edKey" onchange="edPick(false)"></select>
+      <label for="edWeek" style="font-weight:700;font-size:.86rem">Week</label>
+      <select id="edWeek" onchange="edPickWeek(false)"></select>
     </div>
-    <div id="edNotice"></div>
     <form id="edForm" onsubmit="return false"><p class="muted">Sign in to load…</p></form>
     <div class="ed-bar">
       <button type="button" class="btn btn-primary" id="edSave" onclick="edSaveNow()">Save changes</button>
       <button type="button" class="btn btn-ghost" onclick="edDiscard()">Discard changes</button>
-      <button type="button" class="btn btn-ghost" id="edReset" onclick="edReset()">Reset to original</button>
       <span class="cmp-status" id="edStatus" role="status" aria-live="polite"></span>
     </div>
   </div>
@@ -467,8 +468,8 @@ const WEEK_MAP=[
  {n:4,label:'Week 4',chapters:['ch4'],starterKey:'w4',setKey:null},
  {n:5,label:'Week 5',chapters:['ch5'],starterKey:'w5',setKey:'w5'},
  {n:6,label:'Week 6',chapters:['ch6'],starterKey:'w6',setKey:'w6'},
- {n:7,label:'Week 7',chapters:['ch7','ch8'],starterKey:'w7',setKey:'w7'},
- {n:8,label:'Week 8 — Midterm',chapters:[],starterKey:null,setKey:null},
+ {n:7,label:'Week 7',chapters:['ch7'],starterKey:'w7',setKey:'w7'},
+ {n:8,label:'Week 8',chapters:['ch8'],starterKey:null,setKey:null},
  {n:9,label:'Week 9',chapters:['ch9'],starterKey:'w9',setKey:'w9'},
  {n:10,label:'Week 10',chapters:['ch10'],starterKey:'w10',setKey:'w10'},
  {n:11,label:'Week 11',chapters:['ch11'],starterKey:'w11',setKey:'w11'},
@@ -858,6 +859,8 @@ function renderLocks(){
     const on=w.chapters.every(c=>locked[c]);
     return `<button type="button" class="lock-btn" aria-pressed="${on}" onclick="toggleLock(${w.n},this)">${on?'🔒':'🔓'} ${esc(w.label)}</button>`;
   }).join('');
+  if(tlLoaded)renderTaskLocks();
+  if(edLoaded)edFillWeeks();
 }
 async function toggleLock(n,btn){
   const w=WEEK_MAP.find(x=>x.n===n); const lock=!w.chapters.every(c=>locked[c]);
@@ -870,13 +873,13 @@ async function toggleLock(n,btn){
 }
 
 /* ===== Task locks + deadlines: iedbook/settings/taskLocks/{chId}_{task} = {closed:true} | {due:ms} ===== */
-let taskLocks={};
+let taskLocks={},tlLoaded=false;
 const TASKS=[['prep','Prep quiz'],['starter','Starter'],['hyp','Opening challenge'],['ex','Exercises'],['exit','Exit ticket'],['set','Practice set']];
 const TL_CHAPTERS=[...new Set(WEEK_MAP.flatMap(w=>w.chapters))];
 function chWeeks(ch){return WEEK_MAP.filter(w=>w.chapters.includes(ch));}
 function tlLocalVal(ms){if(!ms)return'';const d=new Date(ms-new Date(ms).getTimezoneOffset()*60000);return d.toISOString().slice(0,16);}
 async function loadTaskLocks(){
-  try{ taskLocks=(await db.ref(`${APP_KEY}/settings/taskLocks`).get()).val()||{}; renderTaskLocks(); }
+  try{ taskLocks=(await db.ref(`${APP_KEY}/settings/taskLocks`).get()).val()||{}; tlLoaded=true; renderTaskLocks(); }
   catch(e){ document.getElementById('taskLockTable').innerHTML='<tbody><tr><td class="muted">Could not load task locks: '+esc(e.message)+'</td></tr></tbody>'; }
 }
 function renderTaskLocks(){
@@ -887,6 +890,7 @@ function renderTaskLocks(){
     return '<tr><th scope="row">'+esc(ch.toUpperCase())+'<div class="muted" style="font-weight:400;font-size:.75rem">'+esc(ws.map(w=>w.label).join(', '))+'</div></th>'+TASKS.map(([t,label])=>{
       if(t==='starter'&&!ws.some(w=>w.starterKey))return'<td class="muted">—</td>';
       if(t==='set'&&!ws.some(w=>w.setKey))return'<td class="muted">—</td>';
+      if(locked[ch])return `<td><div class="tl-cell"><button type="button" class="lock-btn" aria-pressed="true" disabled aria-label="${esc(label)} ${esc(ch)}: closed because the week is locked">🔒 Week locked</button></div></td>`;
       const k=ch+'_'+t, v=taskLocks[k]||{}, past=v.due&&now>=v.due, on=!!v.closed;
       const state=on?'🔒 Closed':(past?'⌛ Deadline passed':(v.due?'⏰ Due':'🔓 Open'));
       return `<td><div class="tl-cell"><button type="button" class="lock-btn" aria-pressed="${on}" aria-label="${esc(label)} ${esc(ch)}: ${on?'closed, tap to reopen':'open, tap to close'}" onclick="toggleTaskLock('${k}',this)">${state}</button>
@@ -926,99 +930,116 @@ function showPage(focus){
 }
 window.addEventListener('hashchange',()=>showPage(true));
 
-/* ===== Editor: iedbook/settings/content/{section}/{key} replaces that item's default ===== */
-const ED_SECS=[['prep','Prep quiz'],['starters','Retrieval starter'],['sets','Practice set'],['challenges','Opening challenge'],['exits','Exit ticket'],['primers','10-minute primer']];
+/* ===== Editor: iedbook/settings/content/{section}/{key} replaces that item's default =====
+   Week-first: pick a week; every item of that week is shown expanded, one panel each. */
+const ED_SECS={prep:'Prep quiz',starters:'Retrieval starter',sets:'Practice set',challenges:'Opening challenge — starter hypothesis',exits:'Exit ticket',primers:'10-minute primer'};
 const COV_LABEL={rec1:'last week',rec2:'2–3 weeks ago',rec3:'4+ weeks ago'};
-let contentEdits={},edDraft=null,edDirty=false,edLoaded=false;
+const ED_WEEK_STORE='iedbook.editorWeek';
+let contentEdits={},edPanels=[],edLoaded=false,edWeekLast=null;
 const edClone=o=>JSON.parse(JSON.stringify(o));
-const edSecV=()=>gid('edSec').value, edKeyV=()=>gid('edKey').value;
-const edItems=()=>edSecV()==='sets'?edDraft.problems:edDraft;
-const edIsList=()=>['prep','starters','sets'].includes(edSecV());
+const edIsList=P=>['prep','starters','sets'].includes(P.sec);
+const edItems=P=>P.sec==='sets'?P.draft.problems:P.draft;
+const edDirtyAny=()=>edPanels.some(P=>P.dirty);
+function edWeekItems(w){ // book order: primer, prep, starter, opening challenge, exit ticket, practice set
+  const L=[],add=(sec,key)=>{if(key&&COURSE_CONTENT[sec]&&COURSE_CONTENT[sec][key])L.push({sec,key});};
+  w.chapters.forEach(ch=>{add('primers',ch);add('prep',ch);});
+  add('starters',w.starterKey);
+  w.chapters.forEach(ch=>add('challenges',ch));
+  w.chapters.forEach(ch=>add('exits',ch));
+  add('sets',w.setKey);
+  return L;
+}
+const edWeeks=()=>WEEK_MAP.filter(w=>edWeekItems(w).length);
+const edWeekV=()=>WEEK_MAP.find(w=>w.n===+gid('edWeek').value);
 async function loadContent(){
   try{
     contentEdits=(await db.ref(`${APP_KEY}/settings/content`).get()).val()||{};
     applyContentOverrides(contentEdits);
     edLoaded=true; renderAnalytics();
-    gid('edSec').innerHTML=ED_SECS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
-    edPick(true,true);
+    edFillWeeks();
+    let saved=null; try{saved=localStorage.getItem(ED_WEEK_STORE);}catch(e){}
+    if(saved&&edWeeks().some(w=>String(w.n)===saved))gid('edWeek').value=saved;
+    edPickWeek(true);
   }catch(e){ gid('edForm').innerHTML='<p class="muted">Could not load saved edits, so editing is off: '+esc(e.message)+'</p>'; }
 }
-function edKeyLabel(k){
-  if(k[0]==='w')return 'Week '+k.slice(1);
-  const ws=chWeeks(k); return 'Chapter '+k.slice(2)+(ws.length?' — '+ws.map(w=>w.label).join(', '):'');
+function edFillWeeks(){
+  const sel=gid('edWeek'), cur=sel.value;
+  sel.innerHTML=edWeeks().map(w=>`<option value="${w.n}">${esc(w.label)}${w.chapters.length&&w.chapters.every(c=>locked[c])?' — 🔒 locked':''}</option>`).join('');
+  if(cur)sel.value=cur;
 }
-let edLast=null;
-function edPick(secChanged,force){
-  if(!force&&edDirty&&!confirm('Discard your unsaved changes?')){ gid('edSec').value=edLast[0]; edFillKeys(); gid('edKey').value=edLast[1]; return; }
-  if(secChanged)edFillKeys();
-  edLast=[edSecV(),edKeyV()];
-  edDraft=edClone(COURSE_CONTENT[edSecV()][edKeyV()]); edSetDirty(false); edStat(''); edRender();
+function edPickWeek(force){
+  if(!force&&edDirtyAny()&&!confirm('Discard your unsaved changes?')){ gid('edWeek').value=edWeekLast; return; }
+  edWeekLast=gid('edWeek').value;
+  try{localStorage.setItem(ED_WEEK_STORE,edWeekLast);}catch(e){}
+  edPanels=edWeekItems(edWeekV()).map(it=>({sec:it.sec,key:it.key,draft:edClone(COURSE_CONTENT[it.sec][it.key]),dirty:false}));
+  edStat(''); edRender();
 }
-function edFillKeys(){ gid('edKey').innerHTML=Object.keys(COURSE_CONTENT[edSecV()]).map(k=>`<option value="${k}">${esc(edKeyLabel(k))}</option>`).join(''); }
-function edSetDirty(v){ edDirty=v; }
 function edStat(t,c){ const s=gid('edStatus'); s.textContent=t; s.className='cmp-status'+(c?' '+c:''); }
-window.addEventListener('beforeunload',e=>{if(edDirty){e.preventDefault();e.returnValue='';}});
-const edGet=path=>path.split('.').reduce((o,k)=>o==null?o:o[k],edDraft);
-function edSet(path,v){ const ks=path.split('.'),last=ks.pop(); ks.reduce((o,k)=>o[k],edDraft)[last]=v; }
-function edField(path,label,opts){
-  opts=opts||{}; const id='ed-'+path.replace(/\./g,'-'); let v=edGet(path); if(opts.lines)v=(v||[]).join('\n');
+window.addEventListener('beforeunload',e=>{if(edDirtyAny()){e.preventDefault();e.returnValue='';}});
+const edGet=(P,path)=>path.split('.').reduce((o,k)=>o==null?o:o[k],P.draft);
+function edSet(P,path,v){ const ks=path.split('.'),last=ks.pop(); ks.reduce((o,k)=>o[k],P.draft)[last]=v; }
+function edField(P,pi,path,label,opts){
+  opts=opts||{}; const id='ed-'+pi+'-'+path.replace(/\./g,'-'); let v=edGet(P,path); if(opts.lines)v=(v||[]).join('\n');
   const a=`id="${id}" data-p="${path}" dir="auto"${opts.lines?' data-lines="1"':''}`;
   return `<label class="lbl" for="${id}">${esc(label)}</label>`+(opts.line?`<input type="text" ${a} value="${esc(v||'')}">`:`<textarea ${a}${opts.tall?' class="tall"':''}>${esc(v||'')}</textarea>`);
 }
-function edOptsHtml(i,base,correctKey){
-  const opts=edGet(base+'.opts')||[], cur=edGet(base+'.'+correctKey);
+function edOptsHtml(P,pi,i,base,correctKey){
+  const opts=edGet(P,base+'.opts')||[], cur=edGet(P,base+'.'+correctKey);
   return `<fieldset style="border:0;padding:0;margin:10px 0 0"><legend style="font-weight:600;font-size:.82rem">Options — select the correct one</legend>`+opts.map((_,j)=>`<div class="ed-opt">
-    <input type="radio" name="edC-${i}" ${cur===j?'checked':''} data-correct="${base}.${correctKey}" value="${j}" aria-label="Option ${j+1} is correct">
-    <input type="text" data-p="${base}.opts.${j}" dir="auto" aria-label="Option ${j+1} text" value="${esc(opts[j])}">
-    <button type="button" class="btn btn-ghost" data-act="delopt" data-i="${i}" data-j="${j}" aria-label="Remove option ${j+1}">✕</button></div>`).join('')+
+    <input type="radio" name="edC-${pi}-${i}" ${cur===j?'checked':''} data-correct="${base}.${correctKey}" value="${j}" aria-label="Question ${i+1}: option ${j+1} is correct">
+    <input type="text" data-p="${base}.opts.${j}" dir="auto" aria-label="Question ${i+1}: option ${j+1} text" value="${esc(opts[j])}">
+    <button type="button" class="btn btn-ghost" data-act="delopt" data-i="${i}" data-j="${j}" aria-label="Remove option ${j+1} of question ${i+1}">✕</button></div>`).join('')+
     `<button type="button" class="btn btn-ghost" data-act="addopt" data-i="${i}">+ Add option</button></fieldset>`;
 }
-function edItemHtml(i,n){
-  const sec=edSecV(); const base=sec==='sets'?'problems.'+i:String(i); const p=edGet(base); let f='';
+function edItemHtml(P,pi,i){
+  const sec=P.sec, n=i+1; const base=sec==='sets'?'problems.'+i:String(i); const p=edGet(P,base); let f='';
   if(sec==='prep'){
-    f=edField(base+'.q','Question')+edOptsHtml(i,base,'a')+edField(base+'.why','Explanation shown after answering');
+    f=edField(P,pi,base+'.q','Question')+edOptsHtml(P,pi,i,base,'a')+edField(P,pi,base+'.why','Explanation shown after answering');
   }else if(sec==='starters'){
-    f=edField(base+'.q','Question')+edField(base+'.model','Model answer')+
-      `<label class="lbl" for="edCov-${i}">Covers</label><select id="edCov-${i}" data-cov="${base}">${Object.entries(COV_LABEL).map(([k,l])=>`<option value="${k}" ${p.cov===k?'selected':''}>${l}</option>`).join('')}</select>`;
+    f=edField(P,pi,base+'.q','Question')+edField(P,pi,base+'.model','Model answer')+
+      `<label class="lbl" for="edCov-${pi}-${i}">Covers</label><select id="edCov-${pi}-${i}" data-cov="${base}">${Object.entries(COV_LABEL).map(([k,l])=>`<option value="${k}" ${p.cov===k?'selected':''}>${l}</option>`).join('')}</select>`;
   }else{
-    f=`<label class="lbl" for="edType-${i}">Question type</label><select id="edType-${i}" data-type="${i}">${[['mcq','Multiple choice'],['short','Short answer'],['handwritten','Handwritten']].map(([k,l])=>`<option value="${k}" ${p.type===k?'selected':''}>${l}</option>`).join('')}</select>`+
-      edField(base+'.kind','Label (e.g. current topic, review W1)',{line:1})+edField(base+'.q','Question');
-    if(p.type==='mcq')f+=edOptsHtml(i,base,'correct');
-    if(p.type==='short')f+=edField(base+'.accept','Accepted answers — one per line (case is ignored)',{lines:1});
-    if(p.type==='handwritten')f+=edField(base+'.rubric.setup','Rubric: setup')+edField(base+'.rubric.execution','Rubric: execution')+edField(base+'.rubric.interpretation','Rubric: interpretation');
-    else f+=edField(base+'.solution','Worked solution');
+    f=`<label class="lbl" for="edType-${pi}-${i}">Question type</label><select id="edType-${pi}-${i}" data-type="${i}">${[['mcq','Multiple choice'],['short','Short answer'],['handwritten','Handwritten']].map(([k,l])=>`<option value="${k}" ${p.type===k?'selected':''}>${l}</option>`).join('')}</select>`+
+      edField(P,pi,base+'.kind','Label (e.g. current topic, review W1)',{line:1})+edField(P,pi,base+'.q','Question');
+    if(p.type==='mcq')f+=edOptsHtml(P,pi,i,base,'correct');
+    if(p.type==='short')f+=edField(P,pi,base+'.accept','Accepted answers — one per line (case is ignored)',{lines:1});
+    if(p.type==='handwritten')f+=edField(P,pi,base+'.rubric.setup','Rubric: setup')+edField(P,pi,base+'.rubric.execution','Rubric: execution')+edField(P,pi,base+'.rubric.interpretation','Rubric: interpretation');
+    else f+=edField(P,pi,base+'.solution','Worked solution');
   }
-  return `<section class="ed-card"><div class="ed-card-head"><h2>Question ${n}</h2>
+  return `<section class="ed-card"><div class="ed-card-head"><h3>Question ${n}</h3>
     <button type="button" class="btn btn-ghost" data-act="up" data-i="${i}" ${i===0?'disabled':''} aria-label="Move question ${n} up">↑</button>
-    <button type="button" class="btn btn-ghost" data-act="down" data-i="${i}" ${i===edItems().length-1?'disabled':''} aria-label="Move question ${n} down">↓</button>
+    <button type="button" class="btn btn-ghost" data-act="down" data-i="${i}" ${i===edItems(P).length-1?'disabled':''} aria-label="Move question ${n} down">↓</button>
     <button type="button" class="btn btn-ghost" data-act="del" data-i="${i}" aria-label="Delete question ${n}">Delete</button></div>${f}</section>`;
 }
-function edSubmitted(){
-  const s=edSecV(),k=edKeyV();
+function edSubmitted(P){
   return rows.filter(r=>{const d=r.data||{};
-    if(s==='prep')return d.prep&&d.prep[k]&&d.prep[k].attempts;
-    if(s==='starters')return d.starter&&d.starter[k];
+    if(P.sec==='prep')return d.prep&&d.prep[P.key]&&d.prep[P.key].attempts;
+    if(P.sec==='starters')return d.starter&&d.starter[P.key];
     return false;}).length;
 }
-function edRender(){
-  const s=edSecV(); let h='';
-  if(s==='primers')h=`<section class="ed-card">${edField('title','Title',{line:1})}${edField('html','Primer text (HTML, such as <p> and <b>, is allowed)',{tall:1})}</section>`;
-  else if(s==='challenges')h=`<section class="ed-card">${edField('title','Title',{line:1})}${edField('prompt','Challenge prompt')}</section>`;
-  else if(s==='exits')h=`<section class="ed-card">${edField('transfer','Transfer question')}</section>`;
+function edPanelTitle(P){ return ED_SECS[P.sec]+' — '+(P.key[0]==='w'?'Week '+P.key.slice(1):'Chapter '+P.key.slice(2)); }
+function edPanelHtml(P,pi){
+  const s=P.sec; let h='';
+  if(s==='primers')h=`<section class="ed-card">${edField(P,pi,'title','Title',{line:1})}${edField(P,pi,'html','Primer text (HTML, such as <p> and <b>, is allowed)',{tall:1})}</section>`;
+  else if(s==='challenges')h=`<section class="ed-card">${edField(P,pi,'title','Title',{line:1})}${edField(P,pi,'prompt','Challenge prompt (students commit their hypothesis to this)')}</section>`;
+  else if(s==='exits')h=`<section class="ed-card">${edField(P,pi,'transfer','Transfer question')}</section>`;
   else{
-    if(s==='sets')h+=`<section class="ed-card">${edField('meta','Set description',{line:1})}</section>`;
-    h+=edItems().map((_,i)=>edItemHtml(i,i+1)).join('')+`<p><button type="button" class="btn btn-ghost" data-act="add">+ Add question</button></p>`;
+    if(s==='sets')h+=`<section class="ed-card">${edField(P,pi,'meta','Set description',{line:1})}</section>`;
+    h+=edItems(P).map((_,i)=>edItemHtml(P,pi,i)).join('')+`<p><button type="button" class="btn btn-ghost" data-act="add">+ Add question</button></p>`;
   }
-  gid('edForm').innerHTML=h;
-  const n=edSubmitted();
-  gid('edNotice').innerHTML=n?`<div class="notice">${n} student${n===1?' has':'s have'} already answered this. Rewording is safe, but moving, adding or deleting questions shifts their saved answers and scores onto different question numbers.</div>`:'';
-  gid('edReset').disabled=!(contentEdits[s]&&contentEdits[s][edKeyV()]);
+  const n=edSubmitted(P), edited=!!(contentEdits[s]&&contentEdits[s][P.key]);
+  const note=n?`<div class="notice">${n} student${n===1?' has':'s have'} already answered this. Rewording is safe, but moving, adding or deleting questions shifts their saved answers and scores onto different question numbers.</div>`:'';
+  return `<section class="ed-panel" data-pi="${pi}" aria-labelledby="edH-${pi}"><div class="ed-panel-head"><h2 id="edH-${pi}">${esc(edPanelTitle(P))}</h2>
+    <span class="ed-flag" id="edFlag-${pi}">${P.dirty?'Unsaved changes':''}</span>
+    <button type="button" class="btn btn-ghost" data-act="reset" ${edited?'':'disabled'}>Reset to original</button></div>${note}${h}</section>`;
 }
-function edBlank(){
-  const s=edSecV();
-  if(s==='prep')return {q:'',opts:['',''],a:0,why:''};
-  if(s==='starters')return {cov:'rec1',covLabel:COV_LABEL.rec1,q:'',model:''};
-  return {n:Math.max(0,...edItems().map(p=>p.n))+1,kind:'current topic',type:'mcq',q:'',opts:['',''],correct:0,solution:''}; // n stays with the problem: saved answers are keyed by it
+function edRender(){ gid('edForm').innerHTML=edPanels.length?edPanels.map(edPanelHtml).join(''):'<p class="muted">Nothing to edit for this week.</p>'; }
+function edRenderPanel(pi){ const el=document.querySelector(`#edForm [data-pi="${pi}"]`); if(el)el.outerHTML=edPanelHtml(edPanels[pi],pi); }
+function edDirty(pi){ const P=edPanels[pi]; P.dirty=true; const f=gid('edFlag-'+pi); if(f)f.textContent='Unsaved changes'; edStat('Unsaved changes.'); }
+function edBlank(P){
+  if(P.sec==='prep')return {q:'',opts:['',''],a:0,why:''};
+  if(P.sec==='starters')return {cov:'rec1',covLabel:COV_LABEL.rec1,q:'',model:''};
+  return {n:Math.max(0,...edItems(P).map(p=>p.n))+1,kind:'current topic',type:'mcq',q:'',opts:['',''],correct:0,solution:''}; // n stays with the problem: saved answers are keyed by it
 }
 function edApplyType(p,t){
   p.type=t;
@@ -1028,28 +1049,31 @@ function edApplyType(p,t){
   else if(p.solution==null)p.solution='';
 }
 function edAct(btn){
-  const a=btn.dataset.act,i=+btn.dataset.i,j=+btn.dataset.j,L=edIsList()?edItems():null,sec=edSecV();
-  const ck=sec==='prep'?'a':'correct';
-  if(a==='add')L.push(edBlank());
+  const pi=+btn.closest('[data-pi]').dataset.pi, P=edPanels[pi];
+  const a=btn.dataset.act,i=+btn.dataset.i,j=+btn.dataset.j,L=edIsList(P)?edItems(P):null;
+  if(a==='reset'){ if(confirm('Replace “'+edPanelTitle(P)+'” with the original text? Your edits to it will be lost.'))edStore([pi],{[pi]:null},'Reset to the original.'); return; }
+  const ck=P.sec==='prep'?'a':'correct';
+  if(a==='add')L.push(edBlank(P));
   if(a==='del'){ if(L.length<2){edStat('A quiz needs at least one question.','bad');return;} if(!confirm('Delete question '+(i+1)+'?'))return; L.splice(i,1); }
   if(a==='up')[L[i-1],L[i]]=[L[i],L[i-1]];
   if(a==='down')[L[i+1],L[i]]=[L[i],L[i+1]];
   if(a==='addopt')L[i].opts.push('');
   if(a==='delopt'){ const q=L[i]; if(q.opts.length<3){edStat('A multiple-choice question needs at least two options.','bad');return;}
     q.opts.splice(j,1); if(q[ck]===j)q[ck]=0; else if(q[ck]>j)q[ck]--; }
-  edSetDirty(true); edStat('Unsaved changes.'); edRender();
+  P.dirty=true; edRenderPanel(pi); edStat('Unsaved changes.');
+  const root=document.querySelector(`#edForm [data-pi="${pi}"]`);
   const sel=a==='add'?'[data-act="add"]':`[data-act="${a}"][data-i="${a==='up'?i-1:a==='down'?i+1:i}"]`;
-  const nx=document.querySelector('#edForm '+sel+':not([disabled])')||document.querySelector('#edForm [data-act="add"]'); if(nx)nx.focus();
+  const nx=root.querySelector(sel+':not([disabled])')||root.querySelector('[data-act="add"]'); if(nx)nx.focus();
 }
-function edValidate(){
-  const miss=(path,what)=>{const v=edGet(path);return (Array.isArray(v)?v.length:String(v==null?'':v).trim())?null:{path,what};};
-  const s=edSecV(); let need=[];
+function edValidate(P){
+  const miss=path=>{const v=edGet(P,path);return !(Array.isArray(v)?v.length:String(v==null?'':v).trim());};
+  const s=P.sec; let need=[];
   if(s==='primers')need=[['title','title'],['html','primer text']];
   else if(s==='challenges')need=[['title','title'],['prompt','prompt']];
   else if(s==='exits')need=[['transfer','transfer question']];
   else{
     if(s==='sets')need.push(['meta','set description']);
-    edItems().forEach((p,i)=>{
+    edItems(P).forEach((p,i)=>{
       const b=s==='sets'?'problems.'+i:String(i),N='question '+(i+1);
       need.push([b+'.q',N+' text']);
       if(s==='starters')need.push([b+'.model',N+' model answer']);
@@ -1063,45 +1087,51 @@ function edValidate(){
       }
     });
   }
-  for(const [p,w] of need){const e=miss(p,w);if(e)return e;}
-  return null;
+  const e=need.find(([p])=>miss(p)); return e?{path:e[0],what:e[1]}:null;
 }
-function edStrip(){ // only the fields of the chosen type go to the database
-  if(edSecV()!=='sets')return;
-  edDraft.problems.forEach(p=>{
+function edStrip(P){ // only the fields of the chosen type go to the database
+  if(P.sec!=='sets')return;
+  P.draft.problems.forEach(p=>{
     if(p.type!=='mcq'){delete p.opts;delete p.correct;}
     if(p.type!=='short')delete p.accept;
     if(p.type!=='handwritten')delete p.rubric; else delete p.solution;
   });
 }
-async function edStore(val,msg){
-  const s=edSecV(),k=edKeyV(); gid('edSave').disabled=true;
+async function edStore(pis,vals,msg){ // one atomic write for every panel in pis
+  gid('edSave').disabled=true;
+  const upd={}; pis.forEach(pi=>{const P=edPanels[pi]; upd[P.sec+'/'+P.key]=vals[pi];});
   try{
-    await db.ref(`${APP_KEY}/settings/content/${s}/${k}`).set(val);
-    contentEdits[s]=contentEdits[s]||{};
-    if(val)contentEdits[s][k]=val; else delete contentEdits[s][k];
-    COURSE_CONTENT[s][k]=edClone(val||CONTENT_DEFAULTS[s][k]);
-    edDraft=edClone(COURSE_CONTENT[s][k]); edSetDirty(false); edRender(); renderAnalytics(); edStat(msg,'good');
+    await db.ref(`${APP_KEY}/settings/content`).update(upd);
+    pis.forEach(pi=>{const P=edPanels[pi],v=vals[pi];
+      contentEdits[P.sec]=contentEdits[P.sec]||{};
+      if(v)contentEdits[P.sec][P.key]=v; else delete contentEdits[P.sec][P.key];
+      COURSE_CONTENT[P.sec][P.key]=edClone(v||CONTENT_DEFAULTS[P.sec][P.key]);
+      P.draft=edClone(COURSE_CONTENT[P.sec][P.key]); P.dirty=false; edRenderPanel(pi);});
+    renderAnalytics(); edStat(msg,'good');
   }catch(e){ edStat('Could not save: '+e.message,'bad'); }
   gid('edSave').disabled=false;
 }
 function edSaveNow(){
   if(!edLoaded)return;
-  const e=edValidate();
-  if(e){ edRender(); edStat('Fill in '+e.what+' before saving.','bad'); const el=document.querySelector(`#edForm [data-p="${e.path}"]`); if(el)el.focus(); return; }
-  edStrip(); edStore(edClone(edDraft),'Saved. Students see this the next time they open or reload the book.');
+  const pis=edPanels.map((P,pi)=>P.dirty?pi:-1).filter(pi=>pi>=0);
+  if(!pis.length){edStat('No changes to save.');return;}
+  for(const pi of pis){ const P=edPanels[pi], e=edValidate(P);
+    if(e){ edRenderPanel(pi); edStat('Fill in '+e.what+' in “'+edPanelTitle(P)+'” before saving.','bad');
+      const el=document.querySelector(`#edForm [data-pi="${pi}"] [data-p="${e.path}"]`); if(el)el.focus(); return; } }
+  const vals={}; pis.forEach(pi=>{edStrip(edPanels[pi]); vals[pi]=edClone(edPanels[pi].draft);});
+  edStore(pis,vals,'Saved. Students see this the next time they open or reload the book.');
 }
-function edDiscard(){ if(!edLoaded||!edDirty)return; if(confirm('Discard your unsaved changes?')){edDraft=edClone(COURSE_CONTENT[edSecV()][edKeyV()]);edSetDirty(false);edRender();edStat('Changes discarded.');} }
-function edReset(){ if(confirm('Replace this with the original text? Your edits to it will be lost.'))edStore(null,'Reset to the original.'); }
+function edDiscard(){ if(!edLoaded||!edDirtyAny())return; if(confirm('Discard your unsaved changes?')){edPickWeek(true);edStat('Changes discarded.');} }
 document.addEventListener('DOMContentLoaded',()=>{
   const f=gid('edForm');
-  f.addEventListener('input',e=>{const t=e.target; if(!t.dataset.p)return; edSet(t.dataset.p,t.dataset.lines?t.value.split('\n'):t.value); edSetDirty(true); edStat('Unsaved changes.');});
-  f.addEventListener('change',e=>{const t=e.target;
-    if(t.dataset.correct){edSet(t.dataset.correct,+t.value);}
-    else if(t.dataset.cov){const q=edGet(t.dataset.cov);q.cov=t.value;q.covLabel=COV_LABEL[t.value];}
-    else if(t.dataset.type){edApplyType(edDraft.problems[+t.dataset.type],t.value);edRender();const n=gid(t.id);if(n)n.focus();}
+  const panelOf=t=>{const el=t.closest('[data-pi]');return el?+el.dataset.pi:null;};
+  f.addEventListener('input',e=>{const t=e.target,pi=panelOf(t); if(pi==null||!t.dataset.p)return; edSet(edPanels[pi],t.dataset.p,t.dataset.lines?t.value.split('\n'):t.value); edDirty(pi);});
+  f.addEventListener('change',e=>{const t=e.target,pi=panelOf(t); if(pi==null)return; const P=edPanels[pi];
+    if(t.dataset.correct){edSet(P,t.dataset.correct,+t.value);}
+    else if(t.dataset.cov){const q=edGet(P,t.dataset.cov);q.cov=t.value;q.covLabel=COV_LABEL[t.value];}
+    else if(t.dataset.type){edApplyType(P.draft.problems[+t.dataset.type],t.value);P.dirty=true;edRenderPanel(pi);edStat('Unsaved changes.');const n=gid(t.id);if(n)n.focus();return;}
     else return;
-    edSetDirty(true); edStat('Unsaved changes.');});
+    edDirty(pi);});
   f.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)edAct(b);});
   showPage(false);
 });

@@ -322,9 +322,6 @@ header.topbar{position:static;top:auto;box-shadow:none}
 
 /* ---------- Week map ---------- */
 .weeklabel{font-family:'Space Grotesk';font-weight:700;font-size:.66rem;color:var(--ink-soft);min-width:32px;text-align:center;background:var(--line);border-radius:7px;padding:5px 2px;flex:none}
-.weekgroup{border:1px solid var(--line);border-radius:14px;padding:8px;margin:6px 0;background:#fff}
-.weekgroup .grouplbl{display:flex;align-items:center;gap:8px;font-size:.66rem;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.1em;padding:2px 4px 6px}
-.weekgroup a{margin:2px 0}
 .toc a.event{border:1px dashed var(--line)}
 .toc a.locked{opacity:.55}
 .ms-week{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px;margin:0 0 18px;box-shadow:var(--shadow)}
@@ -636,13 +633,8 @@ header.topbar{position:static;top:auto;box-shadow:none}
     <a data-go="ch5"  onclick="navTo('ch5')"  style="--chip:#F59E0B"><span class="weeklabel">W5</span><span class="num">5</span> Sun &amp; Solar Geometry <span class="tick">✓</span></a>
     <a data-go="ch6"  onclick="navTo('ch6')"  style="--chip:#EA580C"><span class="weeklabel">W6</span><span class="num">6</span> Orientation <span class="tick">✓</span></a>
 
-    <div class="weekgroup">
-      <div class="grouplbl"><span class="weeklabel" style="background:var(--line)">W7</span> Two chapters this week</div>
-      <a data-go="ch7" onclick="navTo('ch7')" style="--chip:#DC2626"><span class="num">7</span> Building Skin &amp; OTTV <span class="tick">✓</span></a>
-      <a data-go="ch8" onclick="navTo('ch8')" style="--chip:#7C3AED"><span class="num">8</span> Building Geometry (SA/V) <span class="tick">✓</span></a>
-    </div>
-
-    <a data-go="w8" onclick="navTo('w8')" class="event"><span class="weeklabel">W8</span><span class="num">✎</span> <span class="t">Two-Stage Midterm</span></a>
+    <a data-go="ch7"  onclick="navTo('ch7')"  style="--chip:#DC2626"><span class="weeklabel">W7</span><span class="num">7</span> Building Skin &amp; OTTV <span class="tick">✓</span></a>
+    <a data-go="ch8"  onclick="navTo('ch8')"  style="--chip:#7C3AED"><span class="weeklabel">W8</span><span class="num">8</span> Building Geometry (SA/V) <span class="tick">✓</span></a>
     <a data-go="ch9"  onclick="navTo('ch9')"  style="--chip:#0284C7"><span class="weeklabel">W9</span><span class="num">9</span> Solar Control <span class="tick">✓</span></a>
     <a data-go="ch10" onclick="navTo('ch10')" style="--chip:#CA8A04"><span class="weeklabel">W10</span><span class="num">10</span> Daylighting &amp; ADF <span class="tick">✓</span></a>
     <a data-go="ch11" onclick="navTo('ch11')" style="--chip:#0891B2"><span class="weeklabel">W11–12</span><span class="num">11</span> Natural Ventilation <span class="tick">✓</span></a>
@@ -1943,8 +1935,8 @@ header.topbar{position:static;top:auto;box-shadow:none}
   <!-- ================= CHAPTER 8 ================= -->
   <div class="view" id="view-ch8" data-accent="#7C3AED">
     <div class="chead">
-      <span class="weekbadge"><span class="wk">WEEK 7</span> Building Geometry (SA/V)</span><div class="lbl">Chapter 8 · Pillar 4</div><h1>Building Geometry (SA/V)</h1><p>The shape of your plan changes how much skin trades heat with the outside.</p>
-      <div class="slideref">📽 Week 7 · Session 7 slides</div>
+      <span class="weekbadge"><span class="wk">WEEK 8</span> Building Geometry (SA/V)</span><div class="lbl">Chapter 8 · Pillar 4</div><h1>Building Geometry (SA/V)</h1><p>The shape of your plan changes how much skin trades heat with the outside.</p>
+      <div class="slideref">📽 Week 8 · Session 7 slides</div>
     </div>
     <div class="obj"><h3>By the end of this chapter you can…</h3><ul>
       <li>Show that equal volumes can have very different surface areas.</li>
@@ -2790,22 +2782,6 @@ header.topbar{position:static;top:auto;box-shadow:none}
     <div class="conflict-empty" id="conflictEmpty">No entries yet — add your first conflict above as it happens.</div>
   </div>
 
-  <!-- ================= EVENT: WEEK 8 — MIDTERM ================= -->
-  <div class="view" id="view-w8" data-accent="#475569">
-    <div class="pagehead event">
-      <div class="lbl">Week 8 · Assessment</div>
-      <h1>Two-Stage Midterm</h1>
-      <p>Individual, then group — same paper.</p>
-    </div>
-    <div class="stub-note">This is a course event, not a taught chapter. Full instructions are posted closer to the date.</div>
-    <ul class="event-list">
-      <li><b>Stage 1 — Individual:</b> 90 minutes, closed notes, worth 85% of the midterm mark.</li>
-      <li><b>Stage 2 — Group:</b> the same paper, in groups of 3, 45 minutes, worth 15% of the midterm mark.</li>
-      <li>Your mark can never drop below your individual mark.</li>
-      <li>Covers weeks 1–7 (Chapters 1–8).</li>
-    </ul>
-  </div>
-
   <!-- ================= EVENT: WEEK 13 — INTEGRATION STUDIO ================= -->
   <div class="view" id="view-w13" data-accent="#475569">
     <div class="pagehead event">
@@ -3281,7 +3257,7 @@ function setHwToggle(chId,n,val){
   renderThisWeek();
 }
 
-/* ----- Ch8 shares Week 7 with Ch7: point to Ch7 instead of duplicating it ----- */
+/* ----- Week 8 (Ch8) has no starter or practice set of its own: point to Week 7's ----- */
 function renderPointerNote(elId, text){
   const el=document.getElementById(elId); if(!el)return;
   el.innerHTML=`<section class="block" id="block-${elId}">
@@ -3352,7 +3328,7 @@ function renderStarterW13Event(){
 
 /* ----- Boot-time render of everything that has data ----- */
 function renderAllCourseContent(){
-  const CH8_POINTER="This week's starter and practice set are in Chapter 7 — Week 7 covers both chapters.";
+  const CH8_POINTER="Week 8 has no separate starter or practice set — the Week 7 set in Chapter 7 already covers OTTV and SA/V.";
   CH.forEach(c=>{
     renderPrimer(c.id);
     renderPrep(c.id);
@@ -3415,8 +3391,8 @@ const WEEKS=[
  {id:'W4', label:'Week 4',  chapters:['ch4'],       title:'The Biodiversity Debate'},
  {id:'W5', label:'Week 5',  chapters:['ch5'],       title:'Sun & Solar Geometry'},
  {id:'W6', label:'Week 6',  chapters:['ch6'],       title:'Orientation'},
- {id:'W7', label:'Week 7',  chapters:['ch7','ch8'], title:'Building Skin & OTTV + Building Geometry (SA/V)'},
- {id:'W8', label:'Week 8',  chapters:[],            title:'Two-Stage Midterm', event:'w8'},
+ {id:'W7', label:'Week 7',  chapters:['ch7'],       title:'Building Skin & OTTV'},
+ {id:'W8', label:'Week 8',  chapters:['ch8'],       title:'Building Geometry (SA/V)'},
  {id:'W9', label:'Week 9',  chapters:['ch9'],       title:'Solar Control'},
  {id:'W10',label:'Week 10', chapters:['ch10'],      title:'Daylighting & ADF'},
  {id:'W11',label:'Weeks 11–12', chapters:['ch11'],  title:'Natural Ventilation'},
@@ -4061,9 +4037,10 @@ function startLocks(){
       if(l)a.setAttribute('aria-disabled','true'); else a.removeAttribute('aria-disabled');
     });
     if(curChapter&&lockedCh[curChapter])navTo('thisweek');
+    applyTaskLocks();
   },()=>{});
 }
-function stopLocks(){ if(lockRef){lockRef.off();lockRef=null;} lockedCh={}; }
+function stopLocks(){ if(lockRef){lockRef.off();lockRef=null;} lockedCh={}; applyTaskLocks(); }
 /* ---------- Instructor task locks + deadlines (iedbook/settings/taskLocks/{chId}_{task} = {closed:true} | {due:ms}) ---------- */
 let taskLocks={}, taskLockRef=null, taskLockTimer=null;
 const TASK_LABEL={prep:'Prep quiz',starter:'Starter',hyp:'Opening challenge',ex:'Exercises',exit:'Exit ticket',set:'Practice set'};
@@ -4078,6 +4055,8 @@ function applyTaskLocks(){
   document.querySelectorAll('.task-lock-banner').forEach(b=>b.remove());
   document.querySelectorAll('.task-closed').forEach(e=>{e.classList.remove('task-closed');e.inert=false;});
   const now=Date.now();
+  // A locked week locks all of its chapter's tasks by default
+  Object.keys(lockedCh).filter(ch=>lockedCh[ch]).forEach(ch=>Object.keys(TASK_LABEL).forEach(t=>taskEls(ch,t).forEach(el=>{el.inert=true;el.classList.add('task-closed');})));
   Object.entries(taskLocks).forEach(([key,v])=>{
     if(!v)return; const i=key.lastIndexOf('_'), ch=key.slice(0,i), t=key.slice(i+1);
     const closed=!!v.closed||(v.due&&now>=v.due);
