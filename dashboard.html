@@ -95,6 +95,30 @@ tbody tr:hover{background:#F8FBF9}
 .lock-btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;padding:10px 14px;font-weight:700;font-size:.84rem;min-height:44px}
 .lock-btn[aria-pressed="true"]{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
 .lock-btn[disabled]{cursor:not-allowed}
+.nav-badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--bad);color:#fff;font-size:.74rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.acc-list{list-style:none;padding:0;margin:0 0 14px}
+.acc-list li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 8px;background:#fff}
+.acc-who{flex:1;min-width:220px}
+.acc-dup{margin-top:4px;color:var(--warn);font-weight:600;font-size:.84rem}
+.acc-btns{display:flex;gap:8px}
+#sec-access h3{font-size:.95rem;margin:14px 0 8px}
+.att-hit{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:600}
+.att-hit input{width:22px;height:22px}
+.att-sheet td,.att-sheet th{white-space:nowrap}
+.att-table tbody th,.att-sheet tbody th,.rp-table tbody th{text-transform:none;letter-spacing:0;font-size:.86rem;position:static;cursor:default;background:#fff}
+.att-mk span{display:block;font-size:.8rem}
+.abs{color:var(--bad)}
+.rp-head{border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:0 0 18px;background:#fff}
+.rp-head h2{margin:0 0 6px}.rp-head p{margin:4px 0}
+.rp-table{width:100%;border-collapse:collapse;font-size:.84rem}
+.rp-table th,.rp-table td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.rp-week{border-top:2px solid var(--line);padding:6px 0 10px}
+.rp-week h4{margin:14px 0 6px;font-size:.92rem}
+.rp-qa{margin:0 0 10px;padding:0 0 0 12px;border-left:3px solid var(--line)}
+.rp-qa .k{font-weight:600;font-size:.86rem}
+.rp-qa p{margin:4px 0 0;white-space:pre-wrap}
+@media print{.masthead,.page-nav,.no-print{display:none!important}.rp-week{break-inside:auto}.rp-qa{break-inside:avoid}}
 .wk-work{font-size:.82rem;margin:0 0 6px}
 .page-nav{display:flex;gap:6px;padding:8px 22px 0;border-bottom:1px solid var(--line);overflow-x:auto}
 .page-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font-family:'Space Grotesk';font-weight:700;color:var(--ink-soft);text-decoration:none;border-bottom:3px solid transparent}
@@ -310,7 +334,9 @@ details.answers summary:hover{color:var(--accent)}
 
   <nav class="page-nav" aria-label="Instructor pages">
     <a href="#dashboard" data-page="dashboard">Dashboard</a>
-    <a href="#controls" data-page="controls">Controls</a>
+    <a href="#reports" data-page="reports">Reports</a>
+    <a href="#attendance" data-page="attendance">Attendance</a>
+    <a href="#controls" data-page="controls">Controls <span class="nav-badge" id="accBadge" hidden></span></a>
     <a href="#editor" data-page="editor">Editor</a>
   </nav>
 
@@ -409,6 +435,12 @@ details.answers summary:hover{color:var(--accent)}
 
   <div class="wrap" id="page-controls" hidden>
     <h1 class="page-title" tabindex="-1">Controls</h1>
+    <section class="dash-sec" id="sec-access">
+      <h2>Account approvals</h2>
+      <p class="lede">A new account can't use the book until you approve it. Rejected and deleted accounts stay blocked, so a student can't get back in by signing in again. A request that shares a student ID or email with another account is flagged.</p>
+      <div id="accessList"><p class="muted">Sign in to load…</p></div>
+      <div class="cmp-status" id="accessStatus" role="status" aria-live="polite"></div>
+    </section>
     <section class="dash-sec" id="sec-locks">
       <h2>Lock / unlock weeks</h2>
       <p class="lede">Locked weeks are hidden from students in the book (they see a 🔒 notice). Tap a week to toggle. Locking never deletes any student work.</p>
@@ -437,6 +469,33 @@ details.answers summary:hover{color:var(--accent)}
       <button type="button" class="btn btn-ghost" onclick="edDiscard()">Discard changes</button>
       <span class="cmp-status" id="edStatus" role="status" aria-live="polite"></span>
     </div>
+  </div>
+
+  <div class="wrap" id="page-reports" hidden>
+    <h1 class="page-title" tabindex="-1">Reports</h1>
+    <p class="muted no-print">One student's full record: attendance and progress across all weeks, then every answer week by week.</p>
+    <div class="controls no-print">
+      <label for="rpStudent" style="font-weight:700;font-size:.86rem">Student</label>
+      <select id="rpStudent" onchange="rpPick()"></select>
+      <button type="button" class="btn btn-ghost" onclick="window.print()">Print / save as PDF</button>
+    </div>
+    <div id="rpBody"><p class="muted">Sign in to load…</p></div>
+  </div>
+
+  <div class="wrap" id="page-attendance" hidden>
+    <h1 class="page-title" tabindex="-1">Attendance</h1>
+    <p class="muted">Tick who was present at each week's lecture and section; ticks save straight away. Absent students can still do the week's work from home unless you close it for them.</p>
+    <div class="controls">
+      <label for="atWeek" style="font-weight:700;font-size:.86rem">Week</label>
+      <select id="atWeek" onchange="atPick()"></select>
+      <button type="button" class="btn btn-ghost" id="atLockAbsent" onclick="atLockAbsent()">Close this week's work for students absent from the lecture</button>
+    </div>
+    <p id="atCount" class="muted" style="font-weight:600"></p>
+    <div style="overflow-x:auto"><table class="tl-table att-table" id="atTable"><tbody><tr><td class="muted">Sign in to load…</td></tr></tbody></table></div>
+    <div class="cmp-status" id="atStatus" role="status" aria-live="polite"></div>
+    <h2 style="margin-top:28px">Absence sheet — all weeks</h2>
+    <p class="muted" style="font-size:.84rem">L = lecture, S = section · ✓ present · ✗ absent · “·” not taken yet. Missed counts include only sessions you took attendance for.</p>
+    <div style="overflow-x:auto"><table class="tl-table att-sheet" id="atSheet"></table></div>
   </div>
 </div>
 
@@ -517,6 +576,7 @@ function applyUsers(snap){
   open.forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=false;});
   pickLatestWeek();
   renderAnalytics();
+  renderReportsList(); renderAttendance(); renderAccess();
   openAns.forEach(k=>{const e=document.querySelector(`details[data-k="${k}"]`);if(e)e.open=true;});
   const st=document.getElementById('liveStatus'); if(st)st.textContent='● Live · updated '+new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 }
@@ -528,7 +588,7 @@ function load(){
   let first=true;
   usersRef=db.ref(`${APP_KEY}/users`);
   usersRef.on('value',snap=>{
-    if(first){ first=false; applyUsers(snap); loadMessages(); loadLocks(); loadTaskLocks(); loadContent(); return; }
+    if(first){ first=false; applyUsers(snap); loadMessages(); loadLocks(); loadTaskLocks(); loadContent(); loadAccess(); loadAttendance(); return; }
     liveSnap=snap;
     if(!liveTimer)liveTimer=setTimeout(()=>{liveTimer=null;applyUsers(liveSnap);},5000);
   },e=>{
@@ -920,7 +980,7 @@ function setTaskDue(k,inp){
 }
 
 /* ===== Pages: #dashboard, #controls, #editor ===== */
-const PAGES={dashboard:'Student Usage Dashboard',controls:'Controls',editor:'Editor'};
+const PAGES={dashboard:'Student Usage Dashboard',reports:'Reports',attendance:'Attendance',controls:'Controls',editor:'Editor'};
 function showPage(focus){
   const p=PAGES[location.hash.slice(1)]?location.hash.slice(1):'dashboard';
   Object.keys(PAGES).forEach(k=>{gid('page-'+k).hidden=k!==p;});
@@ -1136,6 +1196,229 @@ document.addEventListener('DOMContentLoaded',()=>{
   showPage(false);
 });
 
+/* ===== Shared answer helpers (used by the Excel export and by Reports) ===== */
+const optTxt=(q,i)=>{const o=q&&q.opts&&q.opts[i];return o==null?(i==null?'':'Option '+(i+1)):o;};
+function prepItems(ch,p){
+  const qs=COURSE_CONTENT.prep[ch]||[], wrong=p.firstTryWrong||[];
+  const n=Math.max(qs.length,(p.lastAnswers||[]).length,...wrong.map(i=>i+1)), out=[];
+  for(let i=0;i<n;i++){
+    const q=qs[i], first=p.firstAnswers&&p.firstAnswers[i], last=p.lastAnswers&&p.lastAnswers[i];
+    out.push({n:i+1,q:q?q.q:'',first:first==null?'Not recorded':optTxt(q,first),firstOk:!wrong.includes(i),
+      last:last==null?'Not recorded':optTxt(q,last),correct:q?optTxt(q,q.a):''});
+  }
+  return out;
+}
+function setItems(wk,s){
+  const set=COURSE_CONTENT.sets[wk], probs=set?set.problems:[], attempted=s.attempted||[], ans=s.answers||{}, out=[];
+  const ns=[...new Set([...probs.map(p=>p.n),...attempted,...Object.keys(ans).filter(k=>ans[k]!=null).map(Number)])].sort((a,b)=>a-b);
+  ns.forEach(n=>{
+    const p=probs.find(x=>x.n===n), a=ans[n]; let text='',ok='';
+    if(p&&p.type==='mcq'&&a!=null){text=optTxt(p,a);ok=attempted.includes(n)?(a===p.correct?'Correct':'Wrong'):'Not checked';}
+    else if(p&&p.type==='short'&&a!=null){text=a;const norm=x=>String(x).trim().toLowerCase().replace(/\s+/g,' ');ok=attempted.includes(n)?((p.accept||[]).some(x=>norm(x)===norm(a))?'Correct':'Wrong'):'Not checked';}
+    else if(a!=null)text=a;
+    if(p&&p.type==='handwritten')text=attempted.includes(n)?'Marked as submitted on paper':'';
+    if(!text&&!attempted.includes(n))return;
+    out.push({n,type:p?p.type:'',q:p?p.q:'',answer:text,result:ok,attempted:attempted.includes(n)});
+  });
+  return out;
+}
+
+/* ===== Accounts: new sign-ups wait for approval =====
+   iedbook/approved/$uid = true · iedbook/denied/$uid = true · iedbook/requests/$uid = {name,studentId,email,ts}
+   iedbook/settings/approvalOn = true once existing students have been approved. */
+let access={approved:{},denied:{},requests:{}},accLoaded=false,reqRef=null;
+function accMsg(t,c){const s=gid('accessStatus');s.textContent=t;s.className='cmp-status'+(c?' '+c:'');}
+async function loadAccess(){
+  try{
+    const [a,d,on]=await Promise.all(['approved','denied','settings/approvalOn'].map(p=>db.ref(`${APP_KEY}/${p}`).get().then(s=>s.val())));
+    access.approved=a||{}; access.denied=d||{};
+    if(on!==true){ // first run: approve everyone who already uses the book, then switch approvals on
+      const upd={'settings/approvalOn':true}, keep=rows.filter(x=>!access.denied[x.uid]);
+      keep.forEach(x=>upd['approved/'+x.uid]=true);
+      await db.ref(APP_KEY).update(upd);
+      keep.forEach(x=>access.approved[x.uid]=true);
+      accMsg(`Approvals are now on. ${keep.length} existing student${keep.length===1?' was':'s were'} approved automatically.`,'good');
+    }
+    accLoaded=true;
+    if(reqRef)reqRef.off();
+    reqRef=db.ref(`${APP_KEY}/requests`);
+    reqRef.on('value',s=>{access.requests=s.val()||{};renderAccess();},e=>accMsg('Could not load requests: '+e.message,'bad'));
+  }catch(e){ gid('accessList').innerHTML='<p class="muted">Could not load account approvals: '+esc(e.message)+'</p>'; }
+}
+function accInfo(u){
+  const r=rows.find(x=>x.uid===u), q=access.requests[u]||{};
+  return {name:(r&&r.name)||q.name||'(unknown)',studentId:(r&&r.studentId)||q.studentId||'—',email:(r&&r.email!=='—'&&r.email)||q.email||''};
+}
+function accDup(uid,q){ // other accounts that share this student ID or email
+  const norm=s=>String(s||'').trim().toLowerCase(), same=x=>(q.studentId&&norm(x.studentId)===norm(q.studentId))||(q.email&&norm(x.email)===norm(q.email));
+  const hits=rows.filter(r=>r.uid!==uid&&same(r)).map(r=>r.name+' (ID '+r.studentId+')'+(access.denied[r.uid]?' — blocked':''));
+  Object.entries(access.requests).forEach(([u,x])=>{ if(u!==uid&&x&&!rows.some(r=>r.uid===u)&&same(x))hits.push((x.name||'?')+' (ID '+(x.studentId||'—')+')'+(access.denied[u]?' — blocked':' — another request')); });
+  return hits;
+}
+function renderAccess(){
+  if(!accLoaded)return;
+  const pend=Object.entries(access.requests).filter(([u,x])=>x&&!access.approved[u]&&!access.denied[u]).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0));
+  const den=Object.keys(access.denied);
+  const b=gid('accBadge'), nav=document.querySelector('.page-nav a[data-page="controls"]');
+  b.textContent=pend.length; b.hidden=!pend.length;
+  if(pend.length)nav.setAttribute('aria-label',`Controls, ${pend.length} account${pend.length===1?'':'s'} waiting for approval`); else nav.removeAttribute('aria-label');
+  gid('accessList').innerHTML=
+    `<h3>Waiting for approval (${pend.length})</h3>`+(pend.length?'<ul class="acc-list">'+pend.map(([u,q])=>{const d=accDup(u,q);
+      return `<li><div class="acc-who"><b dir="auto">${esc(q.name)}</b> · ID ${esc(q.studentId)} · ${esc(q.email||'no email')} <span class="muted">· asked ${fmtDate(q.ts)}</span>${d.length?`<div class="acc-dup">⚠ Same student ID or email as: ${d.map(esc).join('; ')}</div>`:''}</div>
+        <div class="acc-btns"><button type="button" class="btn btn-primary" onclick="accSet('${u}',true)">Approve</button><button type="button" class="btn btn-ghost" onclick="accSet('${u}',false)">Reject</button></div></li>`;}).join('')+'</ul>':'<p class="muted">No new accounts waiting.</p>')+
+    `<h3>Blocked accounts (${den.length})</h3>`+(den.length?'<ul class="acc-list">'+den.map(u=>{const i=accInfo(u);
+      return `<li><div class="acc-who"><b dir="auto">${esc(i.name)}</b> · ID ${esc(i.studentId)}${i.email?' · '+esc(i.email):''}</div><div class="acc-btns"><button type="button" class="btn btn-ghost" onclick="accSet('${u}',true)">Approve instead</button></div></li>`;}).join('')+'</ul>':'<p class="muted">No blocked accounts.</p>');
+}
+async function accSet(uid,ok){
+  const name=accInfo(uid).name;
+  if(!ok&&!confirm(`Reject ${name}? This account will not be able to use the book.`))return;
+  try{
+    await db.ref(APP_KEY).update({['approved/'+uid]:ok?true:null,['denied/'+uid]:ok?null:true});
+    if(ok){access.approved[uid]=true;delete access.denied[uid];}else{access.denied[uid]=true;delete access.approved[uid];}
+    renderAccess(); renderAttendance(); accMsg(name+(ok?' approved — they can use the book now.':' rejected.'),'good');
+  }catch(e){ accMsg('Could not save: '+e.message,'bad'); }
+}
+
+/* ===== Attendance (iedbook/attendance/w{n}/$uid = {lec,sec}) + per-student week locks (iedbook/studentLocks/$uid/$chId = true) ===== */
+const ATT_WEEKS=Array.from({length:15},(_,i)=>{const n=i+1,w=WEEK_MAP.find(x=>x.n===n);return {n,label:w?w.label.replace(/ — .*/,''):'Week '+n,chapters:w?w.chapters:[]};});
+let attendance={},studentLocks={},attLoaded=false;
+const attOf=(n,uid)=>((attendance['w'+n]||{})[uid])||{};
+const attTaken=(n,k)=>Object.values(attendance['w'+n]||{}).some(v=>v&&v[k]);
+const stuLocked=(uid,w)=>w.chapters.length>0&&w.chapters.every(c=>(studentLocks[uid]||{})[c]);
+const weekLockedAll=w=>w.chapters.length>0&&w.chapters.every(c=>locked[c]);
+const roster=()=>rows.filter(r=>!access.denied[r.uid]).sort((a,b)=>a.name.localeCompare(b.name));
+function attMsg(t,c){const s=gid('atStatus');s.textContent=t;s.className='cmp-status'+(c?' '+c:'');}
+async function loadAttendance(){
+  try{
+    const [a,l]=await Promise.all(['attendance','studentLocks'].map(p=>db.ref(`${APP_KEY}/${p}`).get().then(s=>s.val())));
+    attendance=a||{}; studentLocks=l||{}; attLoaded=true;
+    const sel=gid('atWeek'); sel.innerHTML=ATT_WEEKS.map(w=>`<option value="${w.n}">${esc(w.label)}</option>`).join('');
+    let s=null; try{s=localStorage.getItem('iedbook.attWeek');}catch(e){}
+    sel.value=s&&ATT_WEEKS.some(w=>String(w.n)===s)?s:String((gid('dashWeek')||{}).value||1);
+    renderAttendance(); renderReport();
+  }catch(e){ gid('atTable').innerHTML='<tbody><tr><td class="muted">Could not load attendance: '+esc(e.message)+'</td></tr></tbody>'; }
+}
+function atPick(){ try{localStorage.setItem('iedbook.attWeek',gid('atWeek').value);}catch(e){} attMsg(''); renderAttendance(); }
+function attCounts(){
+  const n=+gid('atWeek').value, R=roster();
+  const c=k=>attTaken(n,k)?`${R.filter(r=>attOf(n,r.uid)[k]).length} present, ${R.filter(r=>!attOf(n,r.uid)[k]).length} absent`:'not taken yet';
+  gid('atCount').textContent=`Lecture: ${c('lec')} · Section: ${c('sec')}`;
+}
+function renderAttendance(){
+  if(!attLoaded)return;
+  const n=+gid('atWeek').value, w=ATT_WEEKS[n-1], R=roster(), wl=weekLockedAll(w);
+  const cb=(r,k,lbl)=>`<label class="att-hit"><input type="checkbox" ${attOf(n,r.uid)[k]?'checked':''} onchange="attSet(${n},'${r.uid}','${k}',this)"><span>Present<span class="sr"> at the ${lbl} — ${esc(r.name)}</span></span></label>`;
+  gid('atTable').innerHTML=`<thead><tr><th scope="col">Student</th><th scope="col">Lecture</th><th scope="col">Section</th><th scope="col">${esc(w.label)} work</th></tr></thead><tbody>`+
+    (R.map(r=>{const lk=stuLocked(r.uid,w);
+      return `<tr><th scope="row"><b dir="auto">${esc(r.name)}</b><div class="sid">ID: ${esc(r.studentId)}</div></th><td>${cb(r,'lec','lecture')}</td><td>${cb(r,'sec','section')}</td>
+        <td>${!w.chapters.length?'<span class="muted">No chapter work</span>':wl?'<span class="muted">🔒 Week locked for everyone</span>':
+        `<button type="button" class="lock-btn" id="sl-${r.uid}" aria-pressed="${lk}" aria-label="${esc(w.label)} work for ${esc(r.name)}: ${lk?'closed, tap to reopen':'open, tap to close'}" onclick="stuLockToggle('${r.uid}',${n})">${lk?'🔒 Closed for this student':'🔓 Open'}</button>`}</td></tr>`;}).join('')||'<tr><td colspan="4" class="muted">No students yet.</td></tr>')+'</tbody>';
+  gid('atLockAbsent').disabled=!w.chapters.length||wl;
+  attCounts(); renderAbsenceSheet();
+}
+async function attSet(n,uid,k,cb){
+  const v=cb.checked; cb.disabled=true;
+  try{
+    await db.ref(`${APP_KEY}/attendance/w${n}/${uid}/${k}`).set(v||null);
+    const W=attendance['w'+n]=attendance['w'+n]||{}, s=W[uid]=W[uid]||{};
+    if(v)s[k]=true; else delete s[k];
+    attMsg(''); attCounts(); renderAbsenceSheet(); renderReport();
+  }catch(e){ cb.checked=!v; attMsg('Could not save: '+e.message,'bad'); }
+  cb.disabled=false;
+}
+async function stuLockSet(list,w,lock){ // list: students; one atomic write
+  const upd={}; list.forEach(r=>w.chapters.forEach(c=>upd[`${r.uid}/${c}`]=lock?true:null));
+  await db.ref(`${APP_KEY}/studentLocks`).update(upd);
+  list.forEach(r=>{const m=studentLocks[r.uid]=studentLocks[r.uid]||{}; w.chapters.forEach(c=>{if(lock)m[c]=true; else delete m[c];});});
+}
+async function stuLockToggle(uid,n){
+  const w=ATT_WEEKS[n-1], r=rows.find(x=>x.uid===uid), lock=!stuLocked(uid,w);
+  try{ await stuLockSet([r],w,lock); renderAttendance(); renderReport();
+    attMsg(`${w.label} work ${lock?'closed':'reopened'} for ${r.name}.`,'good'); const b=gid('sl-'+uid); if(b)b.focus();
+  }catch(e){ attMsg('Could not save: '+e.message,'bad'); }
+}
+async function atLockAbsent(){
+  const n=+gid('atWeek').value, w=ATT_WEEKS[n-1];
+  if(!attTaken(n,'lec')){attMsg('No lecture attendance is ticked for '+w.label+' yet — tick who was present first.','bad');return;}
+  const abs=roster().filter(r=>!attOf(n,r.uid).lec&&!stuLocked(r.uid,w));
+  if(!abs.length){attMsg('Everyone absent from the lecture is already closed out of '+w.label+'.');return;}
+  if(!confirm(`Close ${w.label} work for ${abs.length} student${abs.length===1?'':'s'} absent from the lecture?\n\n${abs.map(r=>r.name).join('\n')}\n\nTheir saved work is kept, and you can reopen it per student.`))return;
+  try{ await stuLockSet(abs,w,true); renderAttendance(); renderReport(); attMsg(`${w.label} work closed for ${abs.length} absent student${abs.length===1?'':'s'}.`,'good'); }
+  catch(e){ attMsg('Could not save: '+e.message,'bad'); }
+}
+function renderAbsenceSheet(){
+  const R=roster();
+  const mark=(n,uid,k)=>!attTaken(n,k)?'<span class="muted">·</span>':(attOf(n,uid)[k]?'✓':'<b class="abs">✗</b>');
+  const miss=(uid,k)=>ATT_WEEKS.filter(w=>attTaken(w.n,k)&&!attOf(w.n,uid)[k]).length;
+  gid('atSheet').innerHTML=`<thead><tr><th scope="col">Student</th>${ATT_WEEKS.map(w=>`<th scope="col">W${w.n}</th>`).join('')}<th scope="col">Lectures missed</th><th scope="col">Sections missed</th></tr></thead><tbody>`+
+    (R.map(r=>`<tr><th scope="row" dir="auto">${esc(r.name)}</th>${ATT_WEEKS.map(w=>`<td class="att-mk"><span>L ${mark(w.n,r.uid,'lec')}</span><span>S ${mark(w.n,r.uid,'sec')}</span></td>`).join('')}<td><b>${miss(r.uid,'lec')}</b></td><td><b>${miss(r.uid,'sec')}</b></td></tr>`).join('')||`<tr><td colspan="${ATT_WEEKS.length+3}" class="muted">No students yet.</td></tr>`)+'</tbody>';
+}
+
+/* ===== Reports: one student's full record, week by week ===== */
+let EX_TEXT={};
+fetch('./index.html').then(r=>r.text()).then(h=>{
+  const doc=new DOMParser().parseFromString(h,'text/html');
+  doc.querySelectorAll('.ex').forEach(ex=>{const cb=ex.querySelector('[data-ex]'),qt=ex.querySelector('.qt'); if(cb&&qt)EX_TEXT[cb.dataset.ex]=qt.textContent.trim();});
+  renderReport();
+}).catch(()=>{});
+function renderReportsList(){
+  const sel=gid('rpStudent'); let cur=sel.value;
+  if(!cur){try{cur=localStorage.getItem('iedbook.rpStudent');}catch(e){}}
+  const R=rows.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  sel.innerHTML=R.length?R.map(r=>`<option value="${r.uid}">${esc(r.name)} — ${esc(r.studentId)}</option>`).join(''):'<option value="">No students yet</option>';
+  if(cur&&R.some(r=>r.uid===cur))sel.value=cur;
+  renderReport();
+}
+function rpPick(){ try{localStorage.setItem('iedbook.rpStudent',gid('rpStudent').value);}catch(e){} renderReport(); }
+function renderReport(){
+  const body=gid('rpBody'); if(!body)return;
+  const r=rows.find(x=>x.uid===gid('rpStudent').value);
+  if(!r){body.innerHTML='<p class="muted">No student selected.</p>';return;}
+  const d=r.data||{}, when=ts=>ts?fmtDate(ts):'';
+  const status=access.denied[r.uid]?'Blocked':access.approved[r.uid]?'Approved':'Not approved';
+  const lecTaken=ATT_WEEKS.filter(w=>attTaken(w.n,'lec')), secTaken=ATT_WEEKS.filter(w=>attTaken(w.n,'sec'));
+  const lecIn=lecTaken.filter(w=>attOf(w.n,r.uid).lec).length, secIn=secTaken.filter(w=>attOf(w.n,r.uid).sec).length;
+  const att=(n,k)=>!attTaken(n,k)?'<span class="muted">—</span>':(attOf(n,r.uid)[k]?'✓ Present':'<b class="abs">✗ Absent</b>');
+  const exDone=ch=>Object.keys(d.done||{}).filter(k=>k.startsWith(ch+'-')).length, exTot=ch=>Object.keys(EX_TEXT).filter(k=>k.startsWith(ch+'-')).length;
+  const prog=ATT_WEEKS.map(w=>{
+    const ch=w.chapters[0], m=WEEK_MAP.find(x=>x.n===w.n)||{}, p=ch&&d.prep&&d.prep[ch];
+    const st=m.starterKey&&d.starter&&d.starter[m.starterKey], sp=m.setKey&&d.setp&&d.setp[m.setKey];
+    const hy=ch&&d.hyp&&d.hyp[ch], ex=ch&&d.exit&&d.exit[ch];
+    const dash='<span class="muted">—</span>', no='<span class="muted">Not done</span>';
+    const work=!w.chapters.length?dash:weekLockedAll(w)?'🔒 Week locked':stuLocked(r.uid,w)?'<b class="abs">🔒 Closed for student</b>':'Open';
+    return `<tr><th scope="row">${esc(w.label)}</th><td>${att(w.n,'lec')}</td><td>${att(w.n,'sec')}</td>
+      <td>${!ch||!COURSE_CONTENT.prep[ch]?dash:p?(p.passed?'Passed':'Not passed')+' · '+(p.attempts||0)+' tr'+((p.attempts||0)===1?'y':'ies'):no}</td>
+      <td>${!m.starterKey?dash:st&&typeof st.total==='number'?st.total+'/'+starterMax(m.starterKey):no}</td>
+      <td>${!ch?dash:hy&&hy.text?'Committed':no}</td>
+      <td>${!ch?dash:exDone(ch)+(exTot(ch)?'/'+exTot(ch):'')}</td>
+      <td>${!ch?dash:ex&&(ex.transfer||ex.muddiest)?'Submitted':no}</td>
+      <td>${!m.setKey?dash:sp?(sp.attempted||[]).length+'/'+setTotal(m.setKey):no}</td><td>${work}</td></tr>`;}).join('');
+  const qa=(k,a,extra)=>`<div class="rp-qa"><div class="k" dir="auto">${k}</div>${extra||''}<p dir="auto">${a?esc(a):'<span class="muted">No answer</span>'}</p></div>`;
+  const seen=new Set();
+  const weeks=WEEK_MAP.map(w=>{
+    const chs=w.chapters.filter(c=>!seen.has(c)); chs.forEach(c=>seen.add(c)); const parts=[];
+    chs.forEach(ch=>{const p=d.prep&&d.prep[ch]; if(p)parts.push(`<h4>Prep quiz — Chapter ${ch.slice(2)} <span class="muted">(${p.passed?'passed':'not passed'}, ${p.attempts||0} attempt${(p.attempts||0)===1?'':'s'}, ${when(p.ts)})</span></h4>`+
+      prepItems(ch,p).map(it=>`<div class="rp-qa"><div class="k" dir="auto">Q${it.n}. ${esc(it.q)}</div><p dir="auto">First answer: ${esc(it.first)} <span class="sa-tag ${it.firstOk?'right':'wrong'}">${it.firstOk?'right':'wrong'}</span><br>Latest answer: ${esc(it.last)}<br><span class="muted">Correct: ${esc(it.correct)}</span></p></div>`).join(''));});
+    const st=w.starterKey&&d.starter&&d.starter[w.starterKey];
+    if(st){const qs=COURSE_CONTENT.starters[w.starterKey]||[]; parts.push(`<h4>Retrieval starter — ${esc(w.label)} <span class="muted">(self-score ${st.total==null?'—':st.total+'/'+starterMax(w.starterKey)}, ${when(st.ts)})</span></h4>`+
+      (st.answers||[]).map((a,i)=>{const tag=SCORE_TAG[st.scores&&st.scores[i]];return qa(`Q${i+1}. ${esc(qs[i]?qs[i].q:'')}`,a,tag?`<span class="sa-tag ${tag}">${tag}</span>`:'');}).join(''));}
+    chs.forEach(ch=>{const h=d.hyp&&d.hyp[ch]; if(h&&h.text)parts.push(`<h4>Opening challenge — starter hypothesis <span class="muted">(${when(h.ts)})</span></h4>`+qa(esc((COURSE_CONTENT.challenges[ch]||{}).prompt||''),h.text));});
+    chs.forEach(ch=>{const ans=Object.entries(d.answers||{}).filter(([k,v])=>k.startsWith(ch+'-')&&v&&(v.text||'').trim()).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true}));
+      if(ans.length)parts.push(`<h4>Training exercises — Chapter ${ch.slice(2)}</h4>`+ans.map(([k,v])=>qa(`Exercise ${esc(k.split('-')[1])}${EX_TEXT[k]?'. '+esc(EX_TEXT[k]):''}${(d.done||{})[k]?' <span class="sa-tag right">marked done</span>':''}`,v.text)).join(''));});
+    chs.forEach(ch=>{const e=d.exit&&d.exit[ch]; if(e&&(e.transfer||e.muddiest))parts.push(`<h4>Exit ticket <span class="muted">(${when(e.ts)})</span></h4>`+qa(esc((COURSE_CONTENT.exits[ch]||{}).transfer||'Transfer question'),e.transfer)+qa('Muddiest point',e.muddiest));});
+    const sp=w.setKey&&d.setp&&d.setp[w.setKey];
+    if(sp)parts.push(`<h4>Practice set — ${esc(w.label)} <span class="muted">(${(sp.attempted||[]).length}/${setTotal(w.setKey)} attempted, ${when(sp.ts)})</span></h4>`+
+      setItems(w.setKey,sp).map(it=>qa(`Problem ${it.n}. ${esc(it.q)}`,it.answer,it.result?`<span class="sa-tag ${it.result==='Correct'?'right':it.result==='Wrong'?'wrong':'partial'}">${esc(it.result.toLowerCase())}</span>`:'')).join(''));
+    return `<section class="rp-week"><h3>${esc(w.label)}</h3>${parts.join('')||'<p class="muted">No work recorded this week.</p>'}</section>`;
+  }).join('');
+  body.innerHTML=`<section class="rp-head"><h2 dir="auto">${esc(r.name)}</h2>
+    <p>ID: <b>${esc(r.studentId)}</b> · ${esc(r.email)} · Account: <b>${status}</b></p>
+    <p class="muted">First seen ${fmtDate(r.firstSeen)} · Last active ${fmtDate(r.lastSeen)} · ${mins(r.time)} min in the book · Lectures attended ${lecIn}/${lecTaken.length} · Sections attended ${secIn}/${secTaken.length}</p></section>
+    <h3>Progress by week</h3>
+    <div style="overflow-x:auto"><table class="rp-table"><thead><tr><th scope="col">Week</th><th scope="col">Lecture</th><th scope="col">Section</th><th scope="col">Prep quiz</th><th scope="col">Starter</th><th scope="col">Hypothesis</th><th scope="col">Exercises done</th><th scope="col">Exit ticket</th><th scope="col">Practice set</th><th scope="col">Work access</th></tr></thead><tbody>${prog}</tbody></table></div>
+    <h3 style="margin-top:22px">Answers week by week</h3>${weeks}`;
+}
+
 /* ===== Writing activity (appData.writeLog) shown in each student's detail panel ===== */
 const WL_STORE={};
 function wlLabel(id){
@@ -1175,13 +1458,16 @@ function wlShow(uid,id,inp){
 async function deleteStudent(uid,btn){
   const r=rows.find(x=>x.uid===uid);
   const label=r?`${r.name} (ID: ${r.studentId})`:'this student';
-  if(!confirm(`Permanently delete ${label}?\n\nThis removes ALL of their records — answers, chat logs, activity, and progress — from the book. This cannot be undone.`))return;
+  if(!confirm(`Permanently delete ${label}?\n\nThis removes ALL of their records — answers, chat logs, activity, and progress — from the book. This cannot be undone.\n\nThe account is also blocked from signing back in (you can approve it again under Controls → Account approvals).`))return;
   if(btn){btn.disabled=true;btn.textContent='Deleting…';}
   try{
     await db.ref(`${APP_KEY}/users/${uid}`).remove();
+    await db.ref(APP_KEY).update({['approved/'+uid]:null,['denied/'+uid]:true,['requests/'+uid]:{name:r?r.name:'(deleted student)',studentId:r?String(r.studentId):'—',email:r&&r.email!=='—'?r.email:'',ts:Date.now()}});
+    access.denied[uid]=true; delete access.approved[uid]; access.requests[uid]={name:r?r.name:'(deleted student)',studentId:r?String(r.studentId):'—'};
+    renderAccess();
     rows=rows.filter(x=>x.uid!==uid);
     render();
-    renderAnalytics();
+    renderAnalytics(); renderReportsList(); renderAttendance();
   }catch(e){
     alert('Could not delete this student: '+e.message);
     if(btn){btn.disabled=false;btn.textContent='Delete';}
@@ -1195,21 +1481,12 @@ function quizAnswerSheets(){
   const when=ts=>ts?new Date(ts).toLocaleString():'';
   const who=r=>({Name:r.name,'Student ID':r.studentId,Email:r.email});
   const prep=[],starter=[],sets=[],hyp=[],exit=[];
-  const optText=(q,key,i)=>{const o=q&&q.opts&&q.opts[i];return o==null?(i==null?'':'Option '+(i+1)):o;};
   rows.forEach(r=>{
     const d=r.data||{};
     Object.entries(d.prep||{}).forEach(([ch,p])=>{
       if(!p)return;
-      const qs=COURSE_CONTENT.prep[ch]||[], wrong=p.firstTryWrong||[];
-      const n=Math.max(qs.length,(p.lastAnswers||[]).length,...wrong.map(i=>i+1));
-      for(let i=0;i<n;i++){
-        const q=qs[i], first=p.firstAnswers&&p.firstAnswers[i], last=p.lastAnswers&&p.lastAnswers[i];
-        prep.push({...who(r),Chapter:ch,Question:i+1,'Question text':q?q.q:'',
-          'First answer':first==null?'Not recorded':optText(q,'a',first),
-          'First try':wrong.includes(i)?'Wrong':'Correct',
-          'Latest answer':last==null?'Not recorded':optText(q,'a',last),
-          'Correct answer':q?optText(q,'a',q.a):'',Attempts:p.attempts||0,Passed:p.passed?'Yes':'No',Submitted:when(p.ts)});
-      }
+      prepItems(ch,p).forEach(it=>prep.push({...who(r),Chapter:ch,Question:it.n,'Question text':it.q,'First answer':it.first,
+        'First try':it.firstOk?'Correct':'Wrong','Latest answer':it.last,'Correct answer':it.correct,Attempts:p.attempts||0,Passed:p.passed?'Yes':'No',Submitted:when(p.ts)}));
     });
     Object.entries(d.starter||{}).forEach(([wk,s])=>{
       if(!s)return;
@@ -1223,17 +1500,7 @@ function quizAnswerSheets(){
     });
     Object.entries(d.setp||{}).forEach(([wk,s])=>{
       if(!s)return;
-      const set=COURSE_CONTENT.sets[wk], probs=set?set.problems:[], attempted=s.attempted||[], ans=s.answers||{};
-      const ns=[...new Set([...probs.map(p=>p.n),...attempted,...Object.keys(ans).filter(k=>ans[k]!=null).map(Number)])].sort((a,b)=>a-b);
-      ns.forEach(n=>{
-        const p=probs.find(x=>x.n===n), a=ans[n]; let text='',ok='';
-        if(p&&p.type==='mcq'&&a!=null){text=optText(p,'correct',a);ok=attempted.includes(n)?(a===p.correct?'Correct':'Wrong'):'Not checked';}
-        else if(p&&p.type==='short'&&a!=null){text=a;const norm=x=>String(x).trim().toLowerCase().replace(/\s+/g,' ');ok=attempted.includes(n)?((p.accept||[]).some(x=>norm(x)===norm(a))?'Correct':'Wrong'):'Not checked';}
-        else if(a!=null)text=a;
-        if(p&&p.type==='handwritten')text=attempted.includes(n)?'Marked as submitted on paper':'';
-        if(!text&&!attempted.includes(n))return;
-        sets.push({...who(r),Week:wk,Problem:n,Type:p?p.type:'','Question text':p?p.q:'',Answer:text,Result:ok,Attempted:attempted.includes(n)?'Yes':'No',Saved:when(s.ts)});
-      });
+      setItems(wk,s).forEach(it=>sets.push({...who(r),Week:wk,Problem:it.n,Type:it.type,'Question text':it.q,Answer:it.answer,Result:it.result,Attempted:it.attempted?'Yes':'No',Saved:when(s.ts)}));
     });
     Object.entries(d.hyp||{}).forEach(([ch,h])=>{ if(h&&h.text)hyp.push({...who(r),Chapter:ch,Challenge:(COURSE_CONTENT.challenges[ch]||{}).title||'',Hypothesis:h.text,Saved:when(h.ts)}); });
     Object.entries(d.exit||{}).forEach(([ch,e])=>{ if(e&&(e.transfer||e.muddiest))exit.push({...who(r),Chapter:ch,'Transfer question':(COURSE_CONTENT.exits[ch]||{}).transfer||'','Transfer answer':e.transfer||'','Muddiest point':e.muddiest||'',Submitted:when(e.ts)}); });

@@ -578,10 +578,18 @@ header.topbar{position:static;top:auto;box-shadow:none}
 </div>
 
 <!-- ===== Profile capture (first login) ===== -->
+<div id="accessScreen" class="login-screen" role="dialog" aria-modal="true" aria-labelledby="accessTitle" hidden>
+  <div class="login-card">
+    <h2 id="accessTitle"></h2>
+    <p class="lp" id="accessMsg"></p>
+    <div class="login-actions"><button onclick="auth.signOut()">Sign out</button></div>
+  </div>
+</div>
+
 <div id="profileModal" class="login-screen" role="dialog" aria-modal="true" aria-label="Complete your profile" hidden>
   <div class="login-card">
     <h2>Complete your profile</h2>
-    <p class="lp">This lets your instructor see your work under your name.</p>
+    <p class="lp" id="profileIntro">This lets your instructor see your work under your name.</p>
     <div id="profileError" class="login-error" role="alert"></div>
     <label for="pf-name">Full name</label>
     <input id="pf-name" type="text" autocomplete="name" placeholder="Your full name">
@@ -4004,6 +4012,7 @@ function showApp(user){
   document.getElementById('loginScreen').hidden=true;
   startInbox(user.uid);
   startLocks();
+  startMyLocks(user.uid);
   startTaskLocks();
   const chip=document.getElementById('userChip'); chip.hidden=false;
   document.getElementById('userName').textContent=(appData.profile&&appData.profile.name)||user.displayName||user.email||'Student';
@@ -4040,7 +4049,14 @@ function startLocks(){
     applyTaskLocks();
   },()=>{});
 }
-function stopLocks(){ if(lockRef){lockRef.off();lockRef=null;} lockedCh={}; applyTaskLocks(); }
+function stopLocks(){ if(lockRef){lockRef.off();lockRef=null;} if(myLockRef){myLockRef.off();myLockRef=null;} lockedCh={}; myLocks={}; applyTaskLocks(); }
+/* Per-student week locks (iedbook/studentLocks/$uid/$chId = true): the chapter stays readable, its tasks close for this student only */
+let myLocks={}, myLockRef=null;
+function startMyLocks(uid){
+  if(!db||myLockRef)return;
+  myLockRef=db.ref(`${APP_KEY}/studentLocks/${uid}`);
+  myLockRef.on('value',snap=>{myLocks=snap.val()||{};applyTaskLocks();},()=>{});
+}
 /* ---------- Instructor task locks + deadlines (iedbook/settings/taskLocks/{chId}_{task} = {closed:true} | {due:ms}) ---------- */
 let taskLocks={}, taskLockRef=null, taskLockTimer=null;
 const TASK_LABEL={prep:'Prep quiz',starter:'Starter',hyp:'Opening challenge',ex:'Exercises',exit:'Exit ticket',set:'Practice set'};
@@ -4054,6 +4070,13 @@ function taskEls(ch,t){
 function applyTaskLocks(){
   document.querySelectorAll('.task-lock-banner').forEach(b=>b.remove());
   document.querySelectorAll('.task-closed').forEach(e=>{e.classList.remove('task-closed');e.inert=false;});
+  Object.keys(myLocks).filter(ch=>myLocks[ch]&&!lockedCh[ch]).forEach(ch=>{
+    Object.keys(TASK_LABEL).forEach(t=>taskEls(ch,t).forEach(el=>{el.inert=true;el.classList.add('task-closed');}));
+    const head=document.querySelector('#view-'+ch+' .chead'); if(!head)return;
+    const b=document.createElement('div'); b.className='task-lock-banner'; b.setAttribute('role','note');
+    b.textContent='🔒 Your instructor has closed this week’s tasks for you. You can still read the chapter, and your saved work is kept.';
+    head.after(b);
+  });
   const now=Date.now();
   // A locked week locks all of its chapter's tasks by default
   Object.keys(lockedCh).filter(ch=>lockedCh[ch]).forEach(ch=>Object.keys(TASK_LABEL).forEach(t=>taskEls(ch,t).forEach(el=>{el.inert=true;el.classList.add('task-closed');})));
@@ -4176,6 +4199,46 @@ function signOutUser(){ leaveChapter(); saveToCloud().finally(()=>auth.signOut()
 
 /* ---------- Profile capture ---------- */
 let pendingUser=null;
+/* ---------- Account approval: new accounts wait until the instructor approves them ---------- */
+let accessMode='approved', accessRef=null;
+async function checkAccess(uid){
+  const get=p=>Promise.race([db.ref(`${APP_KEY}/${p}`).once('value'),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),15000))]).then(s=>s.val());
+  for(let attempt=1;;attempt++){
+    try{
+      const [adm,on,ok,no,req]=await Promise.all([get('admins/'+uid),get('settings/approvalOn'),get('approved/'+uid),get('denied/'+uid),get('requests/'+uid)]);
+      if(adm)return 'approved';
+      if(no)return 'denied';
+      if(ok||on!==true)return 'approved';
+      return req?'requested':'pending';
+    }catch(err){
+      showSync('error','Checking your account… ('+err.message+')');
+      await new Promise(r=>setTimeout(r,Math.min(2000*attempt,10000)));
+    }
+  }
+}
+function showAccess(mode){
+  document.getElementById('loginScreen').hidden=true;
+  document.getElementById('profileModal').hidden=true;
+  const T={requested:['Waiting for approval','Your request has been sent. Your instructor must approve your account before you can use the book — this page opens by itself once you are approved.'],
+           denied:['Account not approved','This account is not allowed to use the book. If you think this is a mistake, speak to your instructor.']}[mode];
+  document.getElementById('accessTitle').textContent=T[0];
+  document.getElementById('accessMsg').textContent=T[1];
+  document.getElementById('accessScreen').hidden=false;
+}
+function watchApproval(uid){
+  if(accessRef)accessRef.off();
+  accessRef=db.ref(`${APP_KEY}/approved/${uid}`);
+  accessRef.on('value',s=>{ if(s.val()===true)location.reload(); },()=>{});
+}
+function stopAccess(){ if(accessRef){accessRef.off();accessRef=null;} document.getElementById('accessScreen').hidden=true; }
+async function submitAccessRequest(name,sid,user){
+  const err=document.getElementById('profileError');
+  try{
+    await db.ref(`${APP_KEY}/requests/${user.uid}`).set({name,studentId:sid,email:user.email||'',ts:Date.now()});
+    accessMode='requested'; showAccess('requested'); watchApproval(user.uid);
+  }catch(e){ err.textContent='Could not send your request: '+e.message; err.classList.add('show'); }
+}
+
 function needsProfile(){ return !appData.profile || !appData.profile.studentId || !appData.profile.name; }
 function askProfile(user){
   pendingUser=user;
@@ -4191,6 +4254,7 @@ function saveProfile(){
   if(!name||!sid){ err.textContent='Please enter your name and Student ID.'; err.classList.add('show'); return; }
   err.classList.remove('show');
   const u=pendingUser;
+  if(accessMode==='pending'){ submitAccessRequest(name,sid,u); return; }
   appData.profile=Object.assign({firstSeen:Date.now()},appData.profile||{},{name,studentId:sid,email:u.email||'',photo:u.photoURL||'',lastSeen:Date.now()});
   document.getElementById('profileModal').hidden=true;
   logEvent('login',''); saveToCloud();
@@ -4207,8 +4271,20 @@ if(FIREBASE_READY){
   auth.onAuthStateChanged(async user=>{
     if(user){
       currentUid=user.uid;
+      accessMode=await checkAccess(user.uid);
+      if(accessMode==='denied'||accessMode==='requested'){ showSync('offline'); showAccess(accessMode); if(accessMode==='requested')watchApproval(user.uid); return; }
+      if(accessMode==='pending'){
+        showSync('offline');
+        document.getElementById('profileIntro').textContent='New account: your instructor must approve it before you can use the book. Enter your details to send the request.';
+        appData=defaultData(); askProfile(user); return;
+      }
       await loadFromCloud(user.uid);           // sole load trigger
       await loadContentOverrides();
+      if(needsProfile()){ // approved after a request: reuse the details sent with it
+        try{ const q=(await db.ref(`${APP_KEY}/requests/${user.uid}`).once('value')).val();
+          if(q&&q.name&&q.studentId)appData.profile=Object.assign({firstSeen:Date.now(),lastSeen:Date.now()},appData.profile||{},{name:q.name,studentId:q.studentId,email:user.email||'',photo:user.photoURL||''});
+        }catch(e){}
+      }
       if(needsProfile()){ askProfile(user); }
       else{
         appData.profile.lastSeen=Date.now();
@@ -4216,7 +4292,7 @@ if(FIREBASE_READY){
         logEvent('login','');
         showApp(user); applyData(); navTo('thisweek'); checkMsgHash();
       }
-    } else { cloudLoaded=false; stopInbox(); stopLocks(); stopTaskLocks(); showLogin(); }
+    } else { cloudLoaded=false; stopAccess(); document.getElementById('profileModal').hidden=true; stopInbox(); stopLocks(); stopTaskLocks(); showLogin(); }
   });
 }else{
   /* Local-only mode until Firebase is configured */
