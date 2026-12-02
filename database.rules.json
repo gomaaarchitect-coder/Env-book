@@ -55,6 +55,9 @@
       },
       "attendance": {
         ".write": "root.child('iedbook/admins').child(auth.uid).exists()"
+      },
+      "courseTA": {
+        ".write": "root.child('iedbook/admins').child(auth.uid).exists()"
       }
     }
   }

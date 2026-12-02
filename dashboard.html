@@ -10,6 +10,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="course-ta.css?v=20261202">
 <style>
 :root{
   --bg:#FFFDF7;--panel:#fff;--ink:#16202B;--ink-soft:#475569;--line:#E8E3D5;
@@ -336,6 +337,7 @@ details.answers summary:hover{color:var(--accent)}
     <a href="#dashboard" data-page="dashboard">Dashboard</a>
     <a href="#reports" data-page="reports">Reports</a>
     <a href="#attendance" data-page="attendance">Attendance</a>
+    <a href="#ta" data-page="ta" hidden>Course TA</a>
     <a href="#controls" data-page="controls">Controls <span class="nav-badge" id="accBadge" hidden></span></a>
     <a href="#editor" data-page="editor">Editor</a>
   </nav>
@@ -482,6 +484,11 @@ details.answers summary:hover{color:var(--accent)}
     <div id="rpBody"><p class="muted">Sign in to load…</p></div>
   </div>
 
+  <div class="wrap" id="page-ta" hidden>
+    <h1 class="page-title" tabindex="-1">Course TA</h1>
+    <div id="taBody"><p class="muted">Sign in to load…</p></div>
+  </div>
+
   <div class="wrap" id="page-attendance" hidden>
     <h1 class="page-title" tabindex="-1">Attendance</h1>
     <p class="muted">Tick who was present at each week's lecture and section; ticks save straight away. Absent students can still do the week's work from home unless you close it for them.</p>
@@ -499,7 +506,10 @@ details.answers summary:hover{color:var(--accent)}
   </div>
 </div>
 
+<dialog id="taDlg" aria-labelledby="taDlgT"></dialog>
+
 <script src="course-content.js"></script>
+<script src="course-ta.js?v=20261202"></script>
 <script>
 /* ===== PASTE THE SAME Firebase config you used in the book index.html ===== */
 const firebaseConfig={
@@ -546,7 +556,7 @@ function err(m){const e=document.getElementById('loginErr');e.textContent=m;e.cl
 function gIn(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>err(e.message));}
 function eIn(){const a=em.value.trim(),p=pw.value;if(!a||!p)return err('Enter email and password.');auth.signInWithEmailAndPassword(a,p).catch(e=>err(e.message));}
 function eUp(){const a=em.value.trim(),p=pw.value;if(!a||p.length<6)return err('Enter email and a 6+ char password.');auth.createUserWithEmailAndPassword(a,p).catch(e=>err(e.message));}
-function signOut(){if(usersRef){usersRef.off();usersRef=null;}auth.signOut();}
+function signOut(){window.CTA?.stop();if(usersRef){usersRef.off();usersRef=null;}auth.signOut();}
 
 function fmtDate(ts){if(!ts)return '—';const d=new Date(ts);return d.toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}
 function ago(ts){if(!ts)return '—';const s=(Date.now()-ts)/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';}
@@ -576,7 +586,7 @@ function applyUsers(snap){
   open.forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=false;});
   pickLatestWeek();
   renderAnalytics();
-  renderReportsList(); renderAttendance(); renderAccess();
+  renderReportsList(); renderAttendance(); renderAccess(); window.CTA?.refresh();
   openAns.forEach(k=>{const e=document.querySelector(`details[data-k="${k}"]`);if(e)e.open=true;});
   const st=document.getElementById('liveStatus'); if(st)st.textContent='● Live · updated '+new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 }
@@ -588,7 +598,7 @@ function load(){
   let first=true;
   usersRef=db.ref(`${APP_KEY}/users`);
   usersRef.on('value',snap=>{
-    if(first){ first=false; applyUsers(snap); loadMessages(); loadLocks(); loadTaskLocks(); loadContent(); loadAccess(); loadAttendance(); return; }
+    if(first){ first=false; applyUsers(snap); loadMessages(); loadLocks(); loadTaskLocks(); loadContent(); loadAccess(); loadAttendance(); window.CTA?.start(); return; }
     liveSnap=snap;
     if(!liveTimer)liveTimer=setTimeout(()=>{liveTimer=null;applyUsers(liveSnap);},5000);
   },e=>{
@@ -980,12 +990,13 @@ function setTaskDue(k,inp){
 }
 
 /* ===== Pages: #dashboard, #controls, #editor ===== */
-const PAGES={dashboard:'Student Usage Dashboard',reports:'Reports',attendance:'Attendance',controls:'Controls',editor:'Editor'};
+const PAGES={dashboard:'Student Usage Dashboard',reports:'Reports',attendance:'Attendance',ta:'Course TA',controls:'Controls',editor:'Editor'};
 function showPage(focus){
   const p=PAGES[location.hash.slice(1)]?location.hash.slice(1):'dashboard';
   Object.keys(PAGES).forEach(k=>{gid('page-'+k).hidden=k!==p;});
   document.querySelectorAll('.page-nav a').forEach(a=>{if(a.dataset.page===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.title='IED Book — '+PAGES[p];
+  if(p==='ta')window.CTA?.show();
   if(focus){const t=document.querySelector('#page-'+p+' .page-title');if(t)t.focus();window.scrollTo(0,0);}
 }
 window.addEventListener('hashchange',()=>showPage(true));
@@ -1242,7 +1253,7 @@ async function loadAccess(){
     accLoaded=true;
     if(reqRef)reqRef.off();
     reqRef=db.ref(`${APP_KEY}/requests`);
-    reqRef.on('value',s=>{access.requests=s.val()||{};renderAccess();},e=>accMsg('Could not load requests: '+e.message,'bad'));
+    reqRef.on('value',s=>{access.requests=s.val()||{};renderAccess();window.CTA?.refresh();},e=>accMsg('Could not load requests: '+e.message,'bad'));
   }catch(e){ gid('accessList').innerHTML='<p class="muted">Could not load account approvals: '+esc(e.message)+'</p>'; }
 }
 function accInfo(u){
@@ -1295,7 +1306,7 @@ async function loadAttendance(){
     const sel=gid('atWeek'); sel.innerHTML=ATT_WEEKS.map(w=>`<option value="${w.n}">${esc(w.label)}</option>`).join('');
     let s=null; try{s=localStorage.getItem('iedbook.attWeek');}catch(e){}
     sel.value=s&&ATT_WEEKS.some(w=>String(w.n)===s)?s:String((gid('dashWeek')||{}).value||1);
-    renderAttendance(); renderReport();
+    renderAttendance(); renderReport(); window.CTA?.refresh();
   }catch(e){ gid('atTable').innerHTML='<tbody><tr><td class="muted">Could not load attendance: '+esc(e.message)+'</td></tr></tbody>'; }
 }
 function atPick(){ try{localStorage.setItem('iedbook.attWeek',gid('atWeek').value);}catch(e){} attMsg(''); renderAttendance(); }
