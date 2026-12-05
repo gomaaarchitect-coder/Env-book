@@ -137,6 +137,14 @@ tbody tr:hover{background:#F8FBF9}
 .ed-card input[type=text],.ed-card textarea,.ed-card select{width:100%;padding:10px 12px;border:1px solid #8A94A3;border-radius:9px;font:inherit;min-height:44px}
 .ed-card textarea{min-height:76px;resize:vertical}
 .ed-card textarea.tall{min-height:280px;font-family:ui-monospace,Menlo,monospace;font-size:.84rem}
+.rt-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.rt-bar button{min-height:40px;min-width:40px;padding:6px 12px;border:1px solid #8A94A3;border-radius:8px;background:#fff;font:inherit;font-size:.86rem;cursor:pointer}
+.rt-bar button:hover,.rt-bar button:focus-visible{background:#EEF2F7}
+.rt-area{min-height:280px;max-height:70vh;overflow:auto;padding:12px 14px;border:1px solid #8A94A3;border-radius:9px;background:#fff;line-height:1.6;font-size:.95rem}
+.rt-area:focus{outline:3px solid var(--accent);outline-offset:1px}
+.rt-area p{margin:0 0 .7em}
+.rt-area p.note{background:#FEF9E7;border-left:4px solid #E3C75C;padding:6px 10px}
+.rt-area ul,.rt-area ol{margin:0 0 .7em 1.4em;padding:0}
 .ed-opt{display:flex;align-items:center;gap:8px;margin:6px 0}
 .ed-opt input[type=radio]{width:22px;height:22px;flex:none}
 .ed-opt input[type=text]{flex:1;min-width:0}
@@ -325,7 +333,8 @@ details.answers summary:hover{color:var(--accent)}
     </div>
     <div class="top-actions">
       <span class="who" id="who"></span>
-      <a class="btn btn-ghost" href="./" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" aria-label="Open the student book in a new tab">📖 Open book</a>
+      <a class="btn btn-ghost" href="./" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" aria-label="Open the student book in a new tab">📖 Student view</a>
+      <a class="btn btn-ghost" href="./?view=full" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" aria-label="Open the full book with every chapter and task unlocked, in a new tab">📖 Full book</a>
       <button class="btn btn-ghost" id="newMsgBtn" onclick="openComposer(null,this)">✉ New message</button>
       <span id="liveStatus" class="muted" role="status" aria-live="off" style="font-size:.8rem;align-self:center"></span>
       <button class="btn btn-ghost" onclick="load()">↻ Refresh</button>
@@ -1052,7 +1061,54 @@ function edSet(P,path,v){ const ks=path.split('.'),last=ks.pop(); ks.reduce((o,k
 function edField(P,pi,path,label,opts){
   opts=opts||{}; const id='ed-'+pi+'-'+path.replace(/\./g,'-'); let v=edGet(P,path); if(opts.lines)v=(v||[]).join('\n');
   const a=`id="${id}" data-p="${path}" dir="auto"${opts.lines?' data-lines="1"':''}`;
+  if(opts.rich)return `<label class="lbl" id="${id}-l">${esc(label)}</label><div class="rt-bar" role="toolbar" aria-label="Text formatting" aria-controls="${id}">
+    <button type="button" data-rt="bold" aria-label="Bold"><b>B</b></button>
+    <button type="button" data-rt="italic" aria-label="Italic"><i>I</i></button>
+    <button type="button" data-rt="insertUnorderedList">• List</button>
+    <button type="button" data-rt="insertOrderedList">1. List</button>
+    <button type="button" data-rt="note" aria-label="Make the current paragraph a highlighted note (or back to a normal paragraph)">Note box</button>
+    <button type="button" data-rt="removeFormat">Clear formatting</button></div>
+    <div class="rt-area" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="${id}-l" ${a} data-rich="1">${edClean(v||'')}</div>`;
   return `<label class="lbl" for="${id}">${esc(label)}</label>`+(opts.line?`<input type="text" ${a} value="${esc(v||'')}">`:`<textarea ${a}${opts.tall?' class="tall"':''}>${esc(v||'')}</textarea>`);
+}
+/* Rich-text primer editor: what you see is what students see. Only safe, simple formatting is kept. */
+function edClean(html){
+  const box=document.createElement('div'); box.innerHTML=html;
+  const MAP={B:'b',STRONG:'b',I:'i',EM:'em',P:'p',UL:'ul',OL:'ol',LI:'li',BR:'br',DIV:'p'};
+  const walk=(src,dst)=>{
+    src.childNodes.forEach(n=>{
+      if(n.nodeType===3){dst.appendChild(document.createTextNode(n.nodeValue));return;}
+      if(n.nodeType!==1)return;
+      const t=MAP[n.tagName];
+      if(!t){walk(n,dst);return;} // unknown tag (span, font…): keep its text, drop the tag
+      const el=document.createElement(t);
+      if(t==='p'&&n.classList.contains('note'))el.className='note';
+      dst.appendChild(el); if(t!=='br')walk(n,el);
+    });
+  };
+  const out=document.createElement('div'); walk(box,out);
+  [...out.querySelectorAll('p,b,i,em,li')].forEach(e=>{if(!e.textContent.trim()&&!e.querySelector('br'))e.remove();});
+  if(!out.textContent.trim())return '';
+  // loose text at the top level goes into paragraphs
+  let cur=null; [...out.childNodes].forEach(n=>{
+    const block=n.nodeType===1&&/^(P|UL|OL)$/.test(n.tagName);
+    if(block){cur=null;return;}
+    if(n.nodeType===3&&!n.nodeValue.trim()&&!cur){n.remove();return;}
+    if(!cur){cur=document.createElement('p');out.insertBefore(cur,n);} cur.appendChild(n);
+  });
+  return out.innerHTML;
+}
+function edRich(area){ const pi=+area.closest('[data-pi]').dataset.pi; edSet(edPanels[pi],area.dataset.p,edClean(area.innerHTML)); edDirty(pi); }
+function edRt(btn){
+  const area=btn.closest('.ed-card').querySelector('[data-rich]'), cmd=btn.dataset.rt; if(!area)return;
+  const sel=window.getSelection();
+  if(!sel.rangeCount||!area.contains(sel.anchorNode)){area.focus();}
+  if(cmd==='note'){
+    let n=sel.anchorNode; while(n&&n!==area&&!(n.nodeType===1&&/^(P|DIV|LI)$/.test(n.tagName)))n=n.parentNode;
+    if(!n||n===area){document.execCommand('formatBlock',false,'p');n=sel.anchorNode;while(n&&n!==area&&!(n.nodeType===1&&n.tagName==='P'))n=n.parentNode;}
+    if(n&&n!==area&&n.tagName==='P')n.classList.toggle('note');
+  }else document.execCommand(cmd,false,null);
+  edRich(area);
 }
 function edOptsHtml(P,pi,i,base,correctKey){
   const opts=edGet(P,base+'.opts')||[], cur=edGet(P,base+'.'+correctKey);
@@ -1091,7 +1147,7 @@ function edSubmitted(P){
 function edPanelTitle(P){ return ED_SECS[P.sec]+' — '+(P.key[0]==='w'?'Week '+P.key.slice(1):'Chapter '+P.key.slice(2)); }
 function edPanelHtml(P,pi){
   const s=P.sec; let h='';
-  if(s==='primers')h=`<section class="ed-card">${edField(P,pi,'title','Title',{line:1})}${edField(P,pi,'html','Primer text (HTML, such as <p> and <b>, is allowed)',{tall:1})}</section>`;
+  if(s==='primers')h=`<section class="ed-card">${edField(P,pi,'title','Title',{line:1})}${edField(P,pi,'html','Primer text',{rich:1})}</section>`;
   else if(s==='challenges')h=`<section class="ed-card">${edField(P,pi,'title','Title',{line:1})}${edField(P,pi,'prompt','Challenge prompt (students commit their hypothesis to this)')}</section>`;
   else if(s==='exits')h=`<section class="ed-card">${edField(P,pi,'transfer','Transfer question')}</section>`;
   else{
@@ -1196,14 +1252,23 @@ function edDiscard(){ if(!edLoaded||!edDirtyAny())return; if(confirm('Discard yo
 document.addEventListener('DOMContentLoaded',()=>{
   const f=gid('edForm');
   const panelOf=t=>{const el=t.closest('[data-pi]');return el?+el.dataset.pi:null;};
-  f.addEventListener('input',e=>{const t=e.target,pi=panelOf(t); if(pi==null||!t.dataset.p)return; edSet(edPanels[pi],t.dataset.p,t.dataset.lines?t.value.split('\n'):t.value); edDirty(pi);});
+  try{document.execCommand('defaultParagraphSeparator',false,'p');}catch(e){}
+  f.addEventListener('mousedown',e=>{if(e.target.closest('[data-rt]'))e.preventDefault();}); // keep the text selection
+  f.addEventListener('paste',e=>{const a=e.target.closest&&e.target.closest('[data-rich]'); if(!a)return; // paste as plain text
+    e.preventDefault(); const t=(e.clipboardData||window.clipboardData).getData('text/plain'); document.execCommand('insertText',false,t);});
+  f.addEventListener('input',e=>{const r=e.target.closest&&e.target.closest('[data-rich]'); if(!r)return;
+    if(e.inputType==='insertParagraph'){ // a new paragraph after a note box starts as a normal paragraph
+      let n=window.getSelection().anchorNode; while(n&&n!==r&&!(n.nodeType===1&&n.tagName==='P'))n=n.parentNode;
+      if(n&&n!==r)n.classList.remove('note'); }
+    edRich(r);});
+  f.addEventListener('input',e=>{const t=e.target,pi=panelOf(t); if(pi==null||!t.dataset.p||t.dataset.rich)return; edSet(edPanels[pi],t.dataset.p,t.dataset.lines?t.value.split('\n'):t.value); edDirty(pi);});
   f.addEventListener('change',e=>{const t=e.target,pi=panelOf(t); if(pi==null)return; const P=edPanels[pi];
     if(t.dataset.correct){edSet(P,t.dataset.correct,+t.value);}
     else if(t.dataset.cov){const q=edGet(P,t.dataset.cov);q.cov=t.value;q.covLabel=COV_LABEL[t.value];}
     else if(t.dataset.type){edApplyType(P.draft.problems[+t.dataset.type],t.value);P.dirty=true;edRenderPanel(pi);edStat('Unsaved changes.');const n=gid(t.id);if(n)n.focus();return;}
     else return;
     edDirty(pi);});
-  f.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)edAct(b);});
+  f.addEventListener('click',e=>{const r=e.target.closest('[data-rt]');if(r){edRt(r);return;} const b=e.target.closest('[data-act]');if(b)edAct(b);});
   showPage(false);
 });
 

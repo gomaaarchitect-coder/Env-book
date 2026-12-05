@@ -780,6 +780,7 @@ main button.sz-save:disabled,.btn-primary:disabled{opacity:.55}
 <a href="#main" class="skip">Skip to content</a>
 
 <!-- ===== Login gate ===== -->
+<div id="fullViewBanner" role="note" hidden style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;background:#14202B;color:#fff;font:600 13px/1.3 system-ui,sans-serif;padding:8px 14px;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.25)">Instructor view · all chapters and tasks unlocked · <a href="./" style="color:#86EFAC">student view</a></div>
 <div id="loginScreen" class="login-screen" role="dialog" aria-modal="true" aria-label="Sign in">
   <div class="login-card">
     <div class="login-mast">
@@ -4239,9 +4240,8 @@ function showLogin(){document.getElementById('loginScreen').hidden=false;documen
 function showApp(user){
   document.getElementById('loginScreen').hidden=true;
   startInbox(user.uid);
-  startLocks();
-  startMyLocks(user.uid);
-  startTaskLocks();
+  if(fullView()){ document.getElementById('fullViewBanner').hidden=false; }
+  else{ startLocks(); startMyLocks(user.uid); startTaskLocks(); }
   const chip=document.getElementById('userChip'); chip.hidden=false;
   document.getElementById('userName').textContent=(appData.profile&&appData.profile.name)||user.displayName||user.email||'Student';
 }
@@ -4429,12 +4429,17 @@ function signOutUser(){ leaveChapter(); saveToCloud().finally(()=>auth.signOut()
 let pendingUser=null;
 /* ---------- Account approval: new accounts wait until the instructor approves them ---------- */
 let accessMode='approved', accessRef=null;
+/* Instructor full view: an admin opening ./?view=full sees every chapter and task unlocked (students are unaffected) */
+let isAdmin=false;
+const WANT_FULL=new URLSearchParams(location.search).get('view')==='full';
+const fullView=()=>isAdmin&&WANT_FULL;
 async function checkAccess(uid){
+  isAdmin=false;
   const get=p=>Promise.race([db.ref(`${APP_KEY}/${p}`).once('value'),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),15000))]).then(s=>s.val());
   for(let attempt=1;;attempt++){
     try{
       const [adm,on,ok,no,req]=await Promise.all([get('admins/'+uid),get('settings/approvalOn'),get('approved/'+uid),get('denied/'+uid),get('requests/'+uid)]);
-      if(adm)return 'approved';
+      if(adm){isAdmin=true;return 'approved';}
       if(no)return 'denied';
       if(ok||on!==true)return 'approved';
       return req?'requested':'pending';
@@ -4520,7 +4525,7 @@ if(FIREBASE_READY){
         logEvent('login','');
         showApp(user); applyData(); navTo('thisweek'); checkMsgHash();
       }
-    } else { cloudLoaded=false; stopAccess(); document.getElementById('profileModal').hidden=true; stopInbox(); stopLocks(); stopTaskLocks(); showLogin(); }
+    } else { cloudLoaded=false; isAdmin=false; document.getElementById('fullViewBanner').hidden=true; stopAccess(); document.getElementById('profileModal').hidden=true; stopInbox(); stopLocks(); stopTaskLocks(); showLogin(); }
   });
 }else{
   /* Local-only mode until Firebase is configured */
