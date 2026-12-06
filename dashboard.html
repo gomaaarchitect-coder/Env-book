@@ -96,6 +96,11 @@ tbody tr:hover{background:#F8FBF9}
 .lock-btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;padding:10px 14px;font-weight:700;font-size:.84rem;min-height:44px}
 .lock-btn[aria-pressed="true"]{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
 .lock-btn[disabled]{cursor:not-allowed}
+.sched-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.sched-form .lbl{display:block;font-weight:600;font-size:.82rem;margin-bottom:4px}
+.sched-form select,.sched-form input{min-height:44px;border:1px solid var(--line);border-radius:9px;padding:6px 8px;font:inherit;font-size:.86rem;background:#fff;color:var(--ink)}
+.sched-list{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:6px}
+.sched-list li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.86rem}
 .nav-badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--bad);color:#fff;font-size:.74rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .acc-list{list-style:none;padding:0;margin:0 0 14px}
@@ -466,6 +471,15 @@ details.answers summary:hover{color:var(--accent)}
       <p class="lede">Locked weeks are hidden from students in the book (they see a 🔒 notice). Tap a week to toggle. Locking never deletes any student work.</p>
       <div class="lock-grid" id="lockGrid"><p class="muted">Sign in to load…</p></div>
       <div class="cmp-status" id="lockStatus" role="status" aria-live="polite"></div>
+      <h3 style="margin:18px 0 6px;font-size:1rem">Timed unlock</h3>
+      <p class="lede">Open a week only between two times; it stays locked before and after. Times are your local time. Tapping the week above removes its timer.</p>
+      <div class="sched-form">
+        <div><label class="lbl" for="schWeek">Week</label><select id="schWeek"></select></div>
+        <div><label class="lbl" for="schOpen">Unlock at</label><input type="datetime-local" id="schOpen"></div>
+        <div><label class="lbl" for="schClose">Lock again at</label><input type="datetime-local" id="schClose"></div>
+        <button type="button" class="btn btn-primary" style="min-height:44px" onclick="saveSchedule()">Set timer</button>
+      </div>
+      <ul class="sched-list" id="schList"></ul>
     </section>
 
     <section class="dash-sec" id="sec-tasklocks">
@@ -937,27 +951,71 @@ function pickLatestWeek(){
 }
 
 /* ===== Week locks: iedbook/settings/locked/$chId = true ===== */
-let locked={};
+/* Timed window: iedbook/settings/lockSchedule/$chId = {open:ms, close:ms} — open inside [open, close), locked outside it (overrides the manual lock) */
+let locked={}, lockedRaw={}, lockSched={}, lockKey='';
+function effLocks(){
+  const now=Date.now(), out={};
+  Object.keys(lockedRaw).forEach(c=>{if(lockedRaw[c])out[c]=true;});
+  Object.entries(lockSched).forEach(([c,s])=>{ if(!s||!s.open||!s.close)return; if(now>=s.open&&now<s.close)delete out[c]; else out[c]=true; });
+  return out;
+}
 async function loadLocks(){
-  try{ locked=(await db.ref(`${APP_KEY}/settings/locked`).get()).val()||{}; renderLocks(); }
+  try{
+    const [a,b]=await Promise.all([db.ref(`${APP_KEY}/settings/locked`).get(),db.ref(`${APP_KEY}/settings/lockSchedule`).get()]);
+    lockedRaw=a.val()||{}; lockSched=b.val()||{}; renderLocks();
+    if(!loadLocks.t)loadLocks.t=setInterval(()=>{if(JSON.stringify(effLocks())!==lockKey)renderLocks();},20000);
+  }
   catch(e){ document.getElementById('lockGrid').innerHTML='<p class="muted">Could not load locks: '+esc(e.message)+'</p>'; }
 }
+function weekSched(w){ const s=lockSched[w.chapters[0]]; return s&&s.open&&s.close?s:null; }
 function renderLocks(){
-  document.getElementById('lockGrid').innerHTML=WEEK_MAP.filter(w=>w.chapters.length).map(w=>{
-    const on=w.chapters.every(c=>locked[c]);
-    return `<button type="button" class="lock-btn" aria-pressed="${on}" onclick="toggleLock(${w.n},this)">${on?'🔒':'🔓'} ${esc(w.label)}</button>`;
+  locked=effLocks(); lockKey=JSON.stringify(locked);
+  const now=Date.now(), fmt=ms=>new Date(ms).toLocaleString([], {weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const weeks=WEEK_MAP.filter(w=>w.chapters.length);
+  document.getElementById('lockGrid').innerHTML=weeks.map(w=>{
+    const on=w.chapters.every(c=>locked[c]), sc=weekSched(w);
+    return `<button type="button" class="lock-btn" aria-pressed="${on}" onclick="toggleLock(${w.n},this)">${on?'🔒':'🔓'} ${esc(w.label)}${sc?' ⏰':''}</button>`;
   }).join('');
+  const sel=document.getElementById('schWeek'), cur=sel.value;
+  sel.innerHTML=weeks.map(w=>`<option value="${w.n}">${esc(w.label)} (${esc(w.chapters.join(', ').toUpperCase())})</option>`).join('');
+  if(cur)sel.value=cur;
+  const list=weeks.filter(weekSched).map(w=>{
+    const sc=weekSched(w), state=now<sc.open?'Scheduled':(now<sc.close?'Open now':'Ended — locked');
+    return `<li><span>⏰ <b>${esc(w.label)}</b>: unlocks ${esc(fmt(sc.open))}, locks ${esc(fmt(sc.close))} · <i>${state}</i></span><button type="button" class="btn btn-ghost" style="min-height:44px" onclick="clearSchedule(${w.n})" aria-label="Remove timer for ${esc(w.label)}">Remove</button></li>`;
+  });
+  document.getElementById('schList').innerHTML=list.length?list.join(''):'<li class="muted">No timers set.</li>';
   if(tlLoaded)renderTaskLocks();
   if(edLoaded)edFillWeeks();
 }
 async function toggleLock(n,btn){
   const w=WEEK_MAP.find(x=>x.n===n); const lock=!w.chapters.every(c=>locked[c]);
   const st=document.getElementById('lockStatus'); btn.disabled=true;
-  const upd={}; w.chapters.forEach(c=>upd[c]=lock?true:null);
-  try{ await db.ref(`${APP_KEY}/settings/locked`).update(upd);
-    w.chapters.forEach(c=>{if(lock)locked[c]=true; else delete locked[c];});
+  const upd={}; w.chapters.forEach(c=>{upd['locked/'+c]=lock?true:null; upd['lockSchedule/'+c]=null;});
+  try{ await db.ref(`${APP_KEY}/settings`).update(upd);
+    w.chapters.forEach(c=>{if(lock)lockedRaw[c]=true; else delete lockedRaw[c]; delete lockSched[c];});
     renderLocks(); st.textContent=w.label+(lock?' locked.':' unlocked.');
   }catch(e){ st.textContent='Could not save: '+e.message; btn.disabled=false; }
+}
+async function saveSchedule(){
+  const st=document.getElementById('lockStatus'), w=WEEK_MAP.find(x=>x.n===+document.getElementById('schWeek').value);
+  const o=document.getElementById('schOpen').value, c=document.getElementById('schClose').value;
+  if(!w||!o||!c){st.textContent='Pick a week and both times.';return;}
+  const open=new Date(o).getTime(), close=new Date(c).getTime();
+  if(!(close>open)){st.textContent='"Lock again at" must be after "Unlock at".';return;}
+  if(close<=Date.now()){st.textContent='That window has already ended.';return;}
+  const upd={}; w.chapters.forEach(ch=>{upd['lockSchedule/'+ch]={open,close};});
+  try{ await db.ref(`${APP_KEY}/settings`).update(upd);
+    w.chapters.forEach(ch=>lockSched[ch]={open,close});
+    renderLocks(); st.textContent=w.label+' will unlock '+new Date(open).toLocaleString()+' and lock again '+new Date(close).toLocaleString()+'.';
+  }catch(e){ st.textContent='Could not save: '+e.message; }
+}
+async function clearSchedule(n){
+  const st=document.getElementById('lockStatus'), w=WEEK_MAP.find(x=>x.n===n);
+  const upd={}; w.chapters.forEach(ch=>{upd['lockSchedule/'+ch]=null;});
+  try{ await db.ref(`${APP_KEY}/settings`).update(upd);
+    w.chapters.forEach(ch=>delete lockSched[ch]);
+    renderLocks(); st.textContent='Timer removed for '+w.label+'. It now follows the manual lock.';
+  }catch(e){ st.textContent='Could not save: '+e.message; }
 }
 
 /* ===== Task locks + deadlines: iedbook/settings/taskLocks/{chId}_{task} = {closed:true} | {due:ms} ===== */

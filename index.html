@@ -4276,22 +4276,34 @@ async function signUpWithEmail(){
   if(!em||pw.length<6){showLoginError('Enter your email and a password of at least 6 characters.');return;}
   try{ await auth.createUserWithEmailAndPassword(em,pw); }catch(err){ showLoginError(err.message); }
 }
-/* ---------- Instructor week locks (iedbook/settings/locked/$chId = true; set from the dashboard) ---------- */
-let lockedCh={}, lockRef=null;
+/* ---------- Instructor week locks (iedbook/settings/locked/$chId = true; set from the dashboard)
+   Timed window (iedbook/settings/lockSchedule/$chId = {open:ms, close:ms}): open inside [open, close), locked outside it. ---------- */
+let lockedCh={}, lockRef=null, lockRaw={}, lockSched={}, schedRef=null, schedTimer=null;
+function effLocks(){
+  const now=Date.now(), out={};
+  Object.keys(lockRaw).forEach(c=>{if(lockRaw[c])out[c]=true;});
+  Object.entries(lockSched).forEach(([c,s])=>{ if(!s||!s.open||!s.close)return; if(now>=s.open&&now<s.close)delete out[c]; else out[c]=true; });
+  return out;
+}
+function applyWeekLocks(){
+  const nx=effLocks(); if(JSON.stringify(nx)===JSON.stringify(lockedCh))return;
+  lockedCh=nx;
+  document.querySelectorAll('.toc a[data-go]').forEach(a=>{
+    const l=!!lockedCh[a.dataset.go]; a.classList.toggle('locked',l);
+    if(l)a.setAttribute('aria-disabled','true'); else a.removeAttribute('aria-disabled');
+  });
+  if(curChapter&&lockedCh[curChapter])navTo('thisweek');
+  applyTaskLocks();
+}
 function startLocks(){
   if(!db||lockRef)return;
   lockRef=db.ref(`${APP_KEY}/settings/locked`);
-  lockRef.on('value',snap=>{
-    lockedCh=snap.val()||{};
-    document.querySelectorAll('.toc a[data-go]').forEach(a=>{
-      const l=!!lockedCh[a.dataset.go]; a.classList.toggle('locked',l);
-      if(l)a.setAttribute('aria-disabled','true'); else a.removeAttribute('aria-disabled');
-    });
-    if(curChapter&&lockedCh[curChapter])navTo('thisweek');
-    applyTaskLocks();
-  },()=>{});
+  lockRef.on('value',snap=>{lockRaw=snap.val()||{};applyWeekLocks();},()=>{});
+  schedRef=db.ref(`${APP_KEY}/settings/lockSchedule`);
+  schedRef.on('value',snap=>{lockSched=snap.val()||{};applyWeekLocks();},()=>{});
+  schedTimer=setInterval(applyWeekLocks,20000);
 }
-function stopLocks(){ if(lockRef){lockRef.off();lockRef=null;} if(myLockRef){myLockRef.off();myLockRef=null;} lockedCh={}; myLocks={}; applyTaskLocks(); }
+function stopLocks(){ if(lockRef){lockRef.off();lockRef=null;} if(schedRef){schedRef.off();schedRef=null;} clearInterval(schedTimer); if(myLockRef){myLockRef.off();myLockRef=null;} lockedCh={}; lockRaw={}; lockSched={}; myLocks={}; applyTaskLocks(); }
 /* Per-student week locks (iedbook/studentLocks/$uid/$chId = true): the chapter stays readable, its tasks close for this student only */
 let myLocks={}, myLockRef=null;
 function startMyLocks(uid){
