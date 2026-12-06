@@ -145,6 +145,15 @@ tbody tr:hover{background:#F8FBF9}
 .rt-area p{margin:0 0 .7em}
 .rt-area p.note{background:#FEF9E7;border-left:4px solid #E3C75C;padding:6px 10px}
 .rt-area ul,.rt-area ol{margin:0 0 .7em 1.4em;padding:0}
+.rt-area h4{margin:.9em 0 .4em;font-size:1.05rem}
+.rt-area .keytake{display:flex;gap:12px;align-items:flex-start;background:#ECFDF3;border-radius:12px;padding:10px 14px;margin:10px 0}
+.rt-area .keytake .k{font-weight:700;color:#166534;font-size:1.2rem;line-height:1.2}
+.rt-area .formula{background:#0F1A22;color:#EAF6EF;border-radius:12px;padding:12px 16px;margin:10px 0}
+.rt-area .note{font-style:italic}
+.rt-area table{width:100%;border-collapse:collapse;margin:10px 0}.rt-area th,.rt-area td{border:1px solid #CBD2DB;padding:6px 10px;text-align:left}
+.rt-area .projgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:10px 0}
+.rt-area figure{margin:10px 0;border:1px solid #CBD2DB;border-radius:12px;overflow:hidden;opacity:.85;cursor:default}.rt-area figure svg{width:100%;height:auto;display:block}
+.rt-area figcaption{padding:8px 12px;font-size:.82rem}.rt-area figcaption .credit{display:block;font-size:.74rem}
 .ed-opt{display:flex;align-items:center;gap:8px;margin:6px 0}
 .ed-opt input[type=radio]{width:22px;height:22px;flex:none}
 .ed-opt input[type=text]{flex:1;min-width:0}
@@ -1082,11 +1091,12 @@ function edField(P,pi,path,label,opts){
   if(opts.rich)return `<label class="lbl" id="${id}-l">${esc(label)}</label><div class="rt-bar" role="toolbar" aria-label="Text formatting" aria-controls="${id}">
     <button type="button" data-rt="bold" aria-label="Bold"><b>B</b></button>
     <button type="button" data-rt="italic" aria-label="Italic"><i>I</i></button>
+    ${opts.rich==='full'?'<button type="button" data-rt="h4" aria-label="Make the current line a subheading (or back to a normal paragraph)">Subheading</button>':''}
     <button type="button" data-rt="insertUnorderedList">• List</button>
     <button type="button" data-rt="insertOrderedList">1. List</button>
     <button type="button" data-rt="note" aria-label="Make the current paragraph a highlighted note (or back to a normal paragraph)">Note box</button>
     <button type="button" data-rt="removeFormat">Clear formatting</button></div>
-    <div class="rt-area" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="${id}-l" ${a} data-rich="1">${edClean(v||'')}</div>`;
+    <div class="rt-area" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="${id}-l" ${a} data-rich="${opts.rich==='full'?'full':'1'}">${opts.rich==='full'?edPrepFull(v||''):edClean(v||'')}</div>`;
   return `<label class="lbl" for="${id}">${esc(label)}</label>`+(opts.line?`<input type="text" ${a} value="${esc(v||'')}">`:`<textarea ${a}${opts.tall?' class="tall"':''}>${esc(v||'')}</textarea>`);
 }
 /* Rich-text primer editor: what you see is what students see. Only safe, simple formatting is kept. */
@@ -1116,7 +1126,22 @@ function edClean(html){
   });
   return out.innerHTML;
 }
-function edRich(area){ const pi=+area.closest('[data-pi]').dataset.pi; edSet(edPanels[pi],area.dataset.p,edClean(area.innerHTML)); edDirty(pi); }
+/* Chapter text editor: shows the text as the book does and keeps its boxes, formulas, figures and tables.
+   Figures, tables and key-point numbers are locked so typing cannot break them. */
+const ED_LOCK='figure,table,.keytake>.k';
+function edPrepFull(html){ const box=document.createElement('div'); box.innerHTML=html; box.querySelectorAll(ED_LOCK).forEach(e=>e.setAttribute('contenteditable','false')); return box.innerHTML; }
+function edCleanFull(html){
+  const box=document.createElement('div'); box.innerHTML=html;
+  box.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
+  // formatting the browser adds on its own (font tags, inline-styled spans) is unwrapped; the book's own markup stays
+  box.querySelectorAll('font,span:not([class])').forEach(e=>{ if(e.tagName==='SPAN'&&/^opacity/.test(e.getAttribute('style')||''))return; e.replaceWith(...e.childNodes); });
+  box.querySelectorAll('strong').forEach(e=>{const b=document.createElement('b');b.append(...e.childNodes);e.replaceWith(b);});
+  box.querySelectorAll('.keytake').forEach(k=>{ const d=[...k.children].filter(c=>c.tagName==='DIV'); // one text line per key point box
+    d.slice(1).forEach(x=>{d[0].append(document.createElement('br'),...x.childNodes);x.remove();}); });
+  box.querySelectorAll('p,h4,li,b,i,em').forEach(e=>{if(!e.textContent.trim()&&!e.querySelector('br,svg,img'))e.remove();});
+  return box.textContent.trim()||box.querySelector('figure,svg')?box.innerHTML.trim():'';
+}
+function edRich(area){ const pi=+area.closest('[data-pi]').dataset.pi; edSet(edPanels[pi],area.dataset.p,area.dataset.rich==='full'?edCleanFull(area.innerHTML):edClean(area.innerHTML)); edDirty(pi); }
 function edRt(btn){
   const area=btn.closest('.ed-card').querySelector('[data-rich]'), cmd=btn.dataset.rt; if(!area)return;
   const sel=window.getSelection();
@@ -1125,6 +1150,9 @@ function edRt(btn){
     let n=sel.anchorNode; while(n&&n!==area&&!(n.nodeType===1&&/^(P|DIV|LI)$/.test(n.tagName)))n=n.parentNode;
     if(!n||n===area){document.execCommand('formatBlock',false,'p');n=sel.anchorNode;while(n&&n!==area&&!(n.nodeType===1&&n.tagName==='P'))n=n.parentNode;}
     if(n&&n!==area&&n.tagName==='P')n.classList.toggle('note');
+  }else if(cmd==='h4'){
+    let n=sel.anchorNode; while(n&&n!==area&&!(n.nodeType===1&&/^(P|H4|DIV|LI)$/.test(n.tagName)))n=n.parentNode;
+    document.execCommand('formatBlock',false,n&&n.tagName==='H4'?'p':'h4');
   }else document.execCommand(cmd,false,null);
   edRich(area);
 }
@@ -1170,7 +1198,7 @@ function edPanelHtml(P,pi){
   if(s==='primers')h=`<section class="ed-card">${edField(P,pi,'title','Title',{line:1})}${edField(P,pi,'html','Primer text',{rich:1})}</section>`;
   else if(s==='challenges')h=`<section class="ed-card">${edField(P,pi,'title','Title',{line:1})}${edField(P,pi,'prompt','Challenge prompt (students commit their hypothesis to this)')}</section>`;
   else if(s==='exits')h=`<section class="ed-card">${edField(P,pi,'transfer','Transfer question')}</section>`;
-  else if(s==='lessons')h=`<section class="ed-card">${edField(P,pi,'title','Heading',{line:1})}${edField(P,pi,'html','Text (HTML, such as <p>, <b>, <h4>, <ol>/<li>, is allowed)',{tall:1})}</section>`;
+  else if(s==='lessons')h=`<section class="ed-card">${edField(P,pi,'title','Heading',{line:1})}${edField(P,pi,'html','Text',{rich:'full'})}</section>`;
   else{
     if(s==='sets')h+=`<section class="ed-card">${edField(P,pi,'meta','Set description',{line:1})}</section>`;
     h+=edItems(P).map((_,i)=>edItemHtml(P,pi,i)).join('')+`<p><button type="button" class="btn btn-ghost" data-act="add">+ Add question</button></p>`;
@@ -1278,6 +1306,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   f.addEventListener('mousedown',e=>{if(e.target.closest('[data-rt]'))e.preventDefault();}); // keep the text selection
   f.addEventListener('paste',e=>{const a=e.target.closest&&e.target.closest('[data-rich]'); if(!a)return; // paste as plain text
     e.preventDefault(); const t=(e.clipboardData||window.clipboardData).getData('text/plain'); document.execCommand('insertText',false,t);});
+  f.addEventListener('keydown',e=>{ // Enter inside a key point box or formula starts a new line in the same box
+    if(e.key!=='Enter'||e.shiftKey||!e.target.closest||!e.target.closest('[data-rich="full"]'))return;
+    const n=window.getSelection().anchorNode, el=n&&(n.nodeType===1?n:n.parentNode);
+    if(el&&el.closest('.keytake,.formula')){e.preventDefault();document.execCommand('insertLineBreak');}});
   f.addEventListener('input',e=>{const r=e.target.closest&&e.target.closest('[data-rich]'); if(!r)return;
     if(e.inputType==='insertParagraph'){ // a new paragraph after a note box starts as a normal paragraph
       let n=window.getSelection().anchorNode; while(n&&n!==r&&!(n.nodeType===1&&n.tagName==='P'))n=n.parentNode;
