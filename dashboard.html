@@ -1012,11 +1012,24 @@ window.addEventListener('hashchange',()=>showPage(true));
 
 /* ===== Editor: iedbook/settings/content/{section}/{key} replaces that item's default =====
    Week-first: pick a week; every item of that week is shown expanded, one panel each. */
-const ED_SECS={prep:'Prep quiz',starters:'Retrieval starter',sets:'Practice set',challenges:'Opening challenge — starter hypothesis',exits:'Exit ticket',primers:'10-minute primer'};
+const ED_SECS={prep:'Prep quiz',starters:'Retrieval starter',sets:'Practice set',challenges:'Opening challenge — starter hypothesis',exits:'Exit ticket',primers:'10-minute primer',lessons:'Chapter text'};
 const COV_LABEL={rec1:'last week',rec2:'2–3 weeks ago',rec3:'4+ weeks ago'};
 const ED_WEEK_STORE='iedbook.editorWeek';
 let contentEdits={},edPanels=[],edLoaded=false,edWeekLast=null;
 const edClone=o=>JSON.parse(JSON.stringify(o));
+let edLessonsErr='';
+async function edLoadLessons(){ // chapter text defaults are read from the book's own index.html
+  try{
+    const r=await fetch('index.html',{cache:'no-cache'}); if(!r.ok)throw new Error('HTTP '+r.status);
+    const doc=new DOMParser().parseFromString(await r.text(),'text/html'), L={};
+    doc.querySelectorAll('[data-sci]').forEach(b=>{
+      const t=b.querySelector(':scope > .tag'), h=b.querySelector(':scope > h2.sec'), p=b.querySelector(':scope > .panel');
+      if(h&&p)L[b.dataset.sci]={kind:t&&t.classList.contains('read')?'read':'class',title:h.innerHTML.trim(),html:p.innerHTML.trim()};
+    });
+    COURSE_CONTENT.lessons=L; CONTENT_DEFAULTS.lessons=edClone(L);
+  }catch(e){ edLessonsErr='Chapter text could not be loaded from the book, so it is not editable right now ('+e.message+').'; }
+}
+const edPlain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.trim();};
 const edIsList=P=>['prep','starters','sets'].includes(P.sec);
 const edItems=P=>P.sec==='sets'?P.draft.problems:P.draft;
 const edDirtyAny=()=>edPanels.some(P=>P.dirty);
@@ -1025,8 +1038,12 @@ function edWeekItems(w){ // book order: primer, prep, starter, opening challenge
   w.chapters.forEach(ch=>{add('primers',ch);add('prep',ch);});
   add('starters',w.starterKey);
   w.chapters.forEach(ch=>add('challenges',ch));
+  const les=kind=>w.chapters.forEach(ch=>Object.keys(COURSE_CONTENT.lessons).filter(k=>k.startsWith(ch+'-')&&(CONTENT_DEFAULTS.lessons[k]||{}).kind===kind)
+    .sort((a,b)=>a.split('-')[1]-b.split('-')[1]).forEach(k=>add('lessons',k)));
+  les('class');
   w.chapters.forEach(ch=>add('exits',ch));
   add('sets',w.setKey);
+  les('read');
   return L;
 }
 const edWeeks=()=>WEEK_MAP.filter(w=>edWeekItems(w).length);
@@ -1034,6 +1051,7 @@ const edWeekV=()=>WEEK_MAP.find(w=>w.n===+gid('edWeek').value);
 async function loadContent(){
   try{
     contentEdits=(await db.ref(`${APP_KEY}/settings/content`).get()).val()||{};
+    await edLoadLessons();
     applyContentOverrides(contentEdits);
     edLoaded=true; renderAnalytics();
     edFillWeeks();
@@ -1144,12 +1162,15 @@ function edSubmitted(P){
     if(P.sec==='starters')return d.starter&&d.starter[P.key];
     return false;}).length;
 }
-function edPanelTitle(P){ return ED_SECS[P.sec]+' — '+(P.key[0]==='w'?'Week '+P.key.slice(1):'Chapter '+P.key.slice(2)); }
+function edPanelTitle(P){
+  if(P.sec==='lessons'){const D=CONTENT_DEFAULTS.lessons[P.key];return (D.kind==='read'?'Further Readings':'In Class')+' — '+edPlain(D.title);}
+  return ED_SECS[P.sec]+' — '+(P.key[0]==='w'?'Week '+P.key.slice(1):'Chapter '+P.key.slice(2)); }
 function edPanelHtml(P,pi){
   const s=P.sec; let h='';
   if(s==='primers')h=`<section class="ed-card">${edField(P,pi,'title','Title',{line:1})}${edField(P,pi,'html','Primer text',{rich:1})}</section>`;
   else if(s==='challenges')h=`<section class="ed-card">${edField(P,pi,'title','Title',{line:1})}${edField(P,pi,'prompt','Challenge prompt (students commit their hypothesis to this)')}</section>`;
   else if(s==='exits')h=`<section class="ed-card">${edField(P,pi,'transfer','Transfer question')}</section>`;
+  else if(s==='lessons')h=`<section class="ed-card">${edField(P,pi,'title','Heading',{line:1})}${edField(P,pi,'html','Text (HTML, such as <p>, <b>, <h4>, <ol>/<li>, is allowed)',{tall:1})}</section>`;
   else{
     if(s==='sets')h+=`<section class="ed-card">${edField(P,pi,'meta','Set description',{line:1})}</section>`;
     h+=edItems(P).map((_,i)=>edItemHtml(P,pi,i)).join('')+`<p><button type="button" class="btn btn-ghost" data-act="add">+ Add question</button></p>`;
@@ -1160,7 +1181,7 @@ function edPanelHtml(P,pi){
     <span class="ed-flag" id="edFlag-${pi}">${P.dirty?'Unsaved changes':''}</span>
     <button type="button" class="btn btn-ghost" data-act="reset" ${edited?'':'disabled'}>Reset to original</button></div>${note}${h}</section>`;
 }
-function edRender(){ gid('edForm').innerHTML=edPanels.length?edPanels.map(edPanelHtml).join(''):'<p class="muted">Nothing to edit for this week.</p>'; }
+function edRender(){ gid('edForm').innerHTML=(edLessonsErr?'<div class="notice">'+esc(edLessonsErr)+'</div>':'')+(edPanels.length?edPanels.map(edPanelHtml).join(''):'<p class="muted">Nothing to edit for this week.</p>'); }
 function edRenderPanel(pi){ const el=document.querySelector(`#edForm [data-pi="${pi}"]`); if(el)el.outerHTML=edPanelHtml(edPanels[pi],pi); }
 function edDirty(pi){ const P=edPanels[pi]; P.dirty=true; const f=gid('edFlag-'+pi); if(f)f.textContent='Unsaved changes'; edStat('Unsaved changes.'); }
 function edBlank(P){
@@ -1198,6 +1219,7 @@ function edValidate(P){
   if(s==='primers')need=[['title','title'],['html','primer text']];
   else if(s==='challenges')need=[['title','title'],['prompt','prompt']];
   else if(s==='exits')need=[['transfer','transfer question']];
+  else if(s==='lessons')need=[['title','heading'],['html','text']];
   else{
     if(s==='sets')need.push(['meta','set description']);
     edItems(P).forEach((p,i)=>{

@@ -549,7 +549,12 @@ exits:{
  "ch11": {
   "transfer": "Your group used a courtyard for stack ventilation — what breaks if the building is single-storey?"
  }
-}
+},
+
+/* ---------- Chapter text (In Class / Further Readings) ----------
+   The defaults stay in index.html, in each <section data-sci="chN-k">.
+   Only instructor edits land here, as {title, html}. */
+lessons:{}
 };
 
 /* Instructor edits from the dashboard Editor: iedbook/settings/content/{section}/{key} replaces the default above. */

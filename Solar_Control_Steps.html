@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designing Solar Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm studio tutor — exact, unhurried, drawn like a construction sheet.
+   IDEA: an architect's drawing sheet where plan and section sit side by side at one scale.
+   PICTURE: the two live drawings — sun beam, device and leak — built step by step.
+   COLOUR and TYPE: white sheet, black ink, concrete grey walls, sun yellow beam, red for the leak; Hanken Grotesk.
+   LAYOUT: modest title, mode switch, the two drawings large, then the step caption and controls. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#ecebe6);--mute:light-dark(#555,#b4b3ad);
+--wall:light-dark(#d8d8d4,#4a4a47);--sun:#ffd400;--sunE:light-dark(#9a7400,#ffe14d);
+--dev:light-dark(#141414,#f4f3ee);--leak:light-dark(#c81e1e,#ff6b6b);--ok:light-dark(#11713a,#5fe08f);--glass:light-dark(#1d4ed8,#8fb0ff);--line:light-dark(#e6e6e2,#333331);--tint:light-dark(#f6f6f3,#242422)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,3.6vw,40px);line-height:1.05;font-weight:500;margin:0 0 6px;text-wrap:balance}
+.lede{color:var(--mute);margin:0;max-width:68ch}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.data{margin:0 0 12px;padding:10px 14px;background:var(--tint);border-radius:6px;font-size:15px}
+.data b{font-weight:700}
+.sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.sheet svg{width:100%;height:auto;display:block}
+.sheet svg+svg{border-left:1px solid var(--line)}
+.cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:start;margin-top:20px}
+.step{color:var(--mute);font-size:14px;margin:0}
+h2{font-size:24px;line-height:1.15;font-weight:500;margin:2px 0 8px}
+.you h2{font-weight:700}
+#fb{margin:0 0 8px;font-weight:700}
+#fb.bad{color:var(--leak)}#fb.good{color:var(--ok)}
+#txt{margin:0;max-width:70ch;min-height:6.2em}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+button{font:inherit;font-size:16px;min-height:44px;min-width:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+button.yes{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+button.no{border-color:var(--leak);color:var(--leak)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--glass);outline-offset:2px}
+.dots{display:flex;gap:6px;margin-top:10px;justify-content:flex-end;flex-wrap:wrap}
+.dots button{padding:0;width:44px}
+.dots button[aria-current=step]{background:var(--sun);color:#141414;border-color:var(--sunE)}
+.quiz{max-width:760px}
+.quiz h2{font-weight:700;font-size:28px}
+.quiz table{border-collapse:collapse;margin:8px 0 16px;width:100%}
+.quiz td{padding:8px 0;border-bottom:1px solid var(--line)}.quiz td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.quiz li{margin-bottom:6px}
+[hidden]{display:none!important}
+svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.ttl{font-size:26px;font-weight:500}.lbl{font-size:15px}.sm{font-size:13px;fill:var(--mute)}
+.wl{stroke:var(--ink);stroke-width:1.4}.gl{stroke:var(--glass);stroke-width:2}
+.bm{fill:var(--sun);fill-opacity:.6;stroke:var(--sunE);stroke-width:1.2}
+.gh{fill:var(--sun);fill-opacity:.16;stroke:var(--sunE);stroke-opacity:.5;stroke-width:1;stroke-dasharray:4 4}
+.ray{stroke:var(--sunE);stroke-width:1.5;fill:none}
+.dv{fill:var(--dev)}.lk{fill:var(--leak);fill-opacity:.55;stroke:var(--leak);stroke-width:1.5}
+.dim{stroke:var(--mute);stroke-width:1;fill:none}
+.ohp{fill:var(--ink);fill-opacity:.07;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:7 5}
+@media(max-width:760px){.sheet{grid-template-columns:minmax(0,1fr)}.sheet svg+svg{border-left:0;border-top:1px solid var(--line)}.cap{grid-template-columns:minmax(0,1fr)}.ctl,.dots{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Designing a solar control device, step by step</h1>
+  <p class="lede">Watch the worked example, then draw your own case step by step and check each step against the answer. Finish with the quiz for next class.</p>
+  <div class="modes" role="group" aria-label="Part">
+    <button data-mode="ex">1 · Worked example</button>
+    <button data-mode="you">2 · It's your turn</button>
+    <button data-mode="quiz">3 · Quiz for next class</button>
+  </div>
+</div>
+<div class="band" style="padding-top:0" id="work">
+  <p class="data" id="data"></p>
+  <div class="sheet" role="img" aria-label="Plan and section drawings of the window, sun beam and shading device">
+    <svg id="plan" viewBox="0 0 600 600" aria-hidden="true"></svg>
+    <svg id="sect" viewBox="0 0 600 600" aria-hidden="true"></svg>
+  </div>
+  <div class="cap">
+    <div aria-live="polite">
+      <p class="step" id="num"></p>
+      <h2 id="ttl"></h2>
+      <p id="fb"></p>
+      <p id="txt"></p>
+    </div>
+    <div><div class="ctl" id="ctl"></div><div class="dots" id="dots" role="group" aria-label="Go to step"></div></div>
+  </div>
+</div>
+<div class="band quiz" id="quiz" hidden></div>
+<script>
+{
+const rad=d=>d*Math.PI/180;
+const S=110, WT=22, F=1100, R=250;            // 1 m = 110 px in BOTH views; wall 0.20 m
+const CASES={
+  ex:{W:1.5,H:1.5,face:180,alt:72,az:210},
+  you:{W:1.2,H:1.4,face:180,alt:75,az:140},
+  quiz:{W:2.0,H:3.0,face:180,alt:50,az:225}};
+const DIRS=['north','north-east','east','south-east','south','south-west','west','north-west'];
+const dirName=a=>DIRS[Math.round(((a%360)+360)%360/45)%8];
+function derive(c){
+  const off=c.az-c.face, sg=off>=0?1:-1, kp=Math.tan(rad(Math.abs(off))), ks=Math.tan(rad(c.alt));
+  const Wp=c.W*S, Hp=c.H*S, D=Hp/ks, YS=450, YH=YS-Hp;
+  return {...c,off,sg,kp,ks,Wp,Hp,D,LK:D*kp,YS,YH,YF:560,YC:YH-55,WX:360,WY:330,XL:300-Wp/2,XR:300+Wp/2,
+    m:px=>(px/S).toFixed(2)+' m',side:sg>0?'west':'east'};
+}
+const P=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+const lerp=(a,b,u)=>a+(b-a)*u, cl=u=>Math.max(0,Math.min(1,u));
+const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+const arc=(cx,cy,r,a1,a2)=>{const p=a=>[cx+r*Math.cos(rad(a)),cy+r*Math.sin(rad(a))];const[x1,y1]=p(a1),[x2,y2]=p(a2);return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 ${Math.abs(a2-a1)>180?1:0} ${a2>a1?1:0} ${x2.toFixed(1)} ${y2.toFixed(1)}`};
+const sun=(x,y,o)=>`<g opacity="${o}"><circle cx="${x}" cy="${y}" r="13" fill="var(--sun)" stroke="var(--sunE)" stroke-width="1.5"/>${[0,45,90,135,180,225,270,315].map(a=>`<line x1="${x+18*Math.cos(rad(a))}" y1="${y+18*Math.sin(rad(a))}" x2="${x+25*Math.cos(rad(a))}" y2="${y+25*Math.sin(rad(a))}" stroke="var(--sunE)" stroke-width="2"/>`).join('')}</g>`;
+const hatch=id=>`<defs><pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--wall)"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--ink)" stroke-opacity=".35"/></pattern></defs>`;
+const badge=(lit,o)=>o<=0?'':`<text x="20" y="68" class="lbl" style="fill:${lit?'var(--leak)':'var(--ok)'};font-weight:700">${lit?'✗ Sun reaches the window':'✓ Window fully shaded'}</text>`;
+const scale=`<line x1="20" y1="585" x2="${20+S}" y2="585" stroke="var(--ink)" stroke-width="2"/><path d="M20 579v12M${20+S} 579v12" stroke="var(--ink)"/><text x="${28+S}" y="590" class="sm">1 m (same scale in both views)</text>`;
+const rectL=(d0,d1,s0,s1)=>[[d0,s0],[d1,s0],[d1,s1],[d0,s1]];
+
+/* Beam geometry in local coords: d = distance out from the wall's outer face (+ outside),
+   s = position across the opening, measured from the sun-side edge; k = sideways shift per unit depth. */
+function inside(k,Wd,L,b,end){
+  const fits=s=>s+WT*k<=Wd+1e-6, hit=s=>[-(Wd-s)/k,Wd];
+  const pts=[[0,L],[0,b]];
+  if(fits(b))pts.push(end(b));else{pts.push(hit(b));if(fits(L))pts.push([-WT,Wd],end(Wd-WT*k))}
+  pts.push(fits(L)?end(L):hit(L));return pts;
+}
+const band=(k,a,b,d1=0)=>[[F,a-F*k],[d1,a-d1*k],[d1,b-d1*k],[F,b-F*k]];
+
+function plan(s,c){
+  const k=c.kp, Wd=c.Wp, M=p=>[c.sg>0?c.XL+p[1]:c.XR-p[1],c.WY+p[0]], Q=a=>P(a.map(M));
+  const end=x=>[-R,x+R*k], a=Wd/2-s.beam*Wd/2, b=Wd/2+s.beam*Wd/2, Dc=s.ohP*c.D, f=s.fin*(1-s.ext)*c.D, E=s.ext*c.LK;
+  const ox=300, oy=c.WY;
+  let o=hatch('hp');
+  o+=`<g opacity="${s.win}"><rect x="20" y="${c.WY-WT}" width="${c.XL-20}" height="${WT}" fill="url(#hp)" class="wl"/><rect x="${c.XR}" y="${c.WY-WT}" width="${580-c.XR}" height="${WT}" fill="url(#hp)" class="wl"/>
+  <line x1="${c.XL}" y1="${c.WY-6}" x2="${c.XR}" y2="${c.WY-6}" class="gl"/><line x1="${c.XL}" y1="${c.WY-11}" x2="${c.XR}" y2="${c.WY-11}" class="gl"/>
+  <text x="24" y="${c.WY-WT-12}" class="sm">Interior</text><text x="24" y="${c.WY+22}" class="sm">Exterior</text>
+  <path d="M${c.XL} ${c.WY-WT-26}H${c.XR}M${c.XL} ${c.WY-WT-32}v12M${c.XR} ${c.WY-WT-32}v12" class="dim"/><text x="300" y="${c.WY-WT-34}" text-anchor="middle" class="sm">W = ${c.m(Wd)}</text>
+  <path d="M560 112V76M552 88l8-12 8 12" stroke="var(--ink)" stroke-width="2" fill="none"/><text x="560" y="128" text-anchor="middle" class="lbl">N</text></g>`;
+  if(s.beam>0){
+    let lit=false;
+    if(Dc>.5){
+      o+=`<polygon class="gh" opacity="${s.ohP}" points="${Q(band(k,a,b))}"/><polygon class="gh" opacity="${s.ohP}" points="${Q(inside(k,Wd,a,b,end))}"/>`;
+      const s1=Math.max(a,Math.min(b,Dc*k-E));   // rays left of the jamb at the overhang edge pass beside it: yellow until they reach the jamb line (fin or leak)
+      o+=`<polygon class="bm" points="${Q(k<1e-6||s1<=a?band(k,a,b,Dc):[[F,a-F*k],[a/k,0],[s1/k,0],[Dc,s1-Dc*k],[Dc,b-Dc*k],[F,b-F*k]])}"/>`;
+      if(s.leak>0||s.fin>0){const L0=Math.max(a,f*k),L1=Math.min(b,Dc*k-E);
+        if(L1>f*k+1e-6)o+=`<polygon class="lk" opacity="${s.leak*(1-s.done)}" points="${Q([[L1/k,0],[f,0],[0,f*k],[0,L1]])}"/>`;
+        if(L1-L0>.3){lit=true;o+=`<polygon class="lk" opacity="${s.leak}" points="${Q(inside(k,Wd,L0,L1,end))}"/>`}}
+      else lit=true;
+    }else{o+=`<polygon class="bm" points="${Q(band(k,a,b))}"/><polygon class="bm" points="${Q(inside(k,Wd,a,b,end))}"/>`;lit=true}
+    s.litP=lit;
+  }
+  if(s.ray>0&&s.beam<1){const p=M([F,Wd/2-F*k]),q=M(end(Wd/2));o+=`<line x1="${p[0]}" y1="${p[1]}" x2="${lerp(p[0],q[0],s.ray)}" y2="${lerp(p[1],q[1],s.ray)}" class="ray" stroke-width="2.5" opacity="${1-s.beam}"/>`}
+  if(s.ang>0){const L=230*s.ang,ex=ox+L*Math.sin(rad(c.az)),ey=oy-L*Math.cos(rad(c.az)),lx=c.sg>0?c.XR+14:c.XL-14,an=c.sg>0?'start':'end';
+    o+=`<g><line x1="${ox}" y1="${oy}" x2="${ox}" y2="${oy-150*s.ang}" class="dim" stroke-dasharray="5 4" stroke="var(--ink)"/>
+    <text x="${ox}" y="${oy-156}" text-anchor="middle" class="sm" opacity="${s.ang}">N</text>
+    <line x1="${ox}" y1="${oy}" x2="${ox}" y2="${oy+140*s.ang}" class="dim" stroke-dasharray="2 4"/>
+    <text x="${ox}" y="${oy+156}" text-anchor="middle" class="sm" opacity="${s.ang}">window faces ${c.face}°</text>
+    <line x1="${ox}" y1="${oy}" x2="${ex}" y2="${ey}" class="ray" stroke-width="2"/>
+    <path d="${arc(ox,oy,44,-90,-90+c.az*s.ang)}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>${sun(ex,ey,s.ang)}
+    <text x="${lx}" y="${oy+30}" text-anchor="${an}" class="lbl" opacity="${s.ang}">Azimuth ${c.az}°</text>
+    <text x="${lx}" y="${oy+48}" text-anchor="${an}" class="sm" opacity="${s.ang}">clockwise from north</text></g>`}
+  if(s.ohP>0){const lx=c.sg>0?c.XR+8:c.XL-8,an=c.sg>0?'start':'end';
+    o+=`<polygon class="ohp" points="${Q(rectL(0,Dc,-E,Wd))}"/><text x="${lx}" y="${c.WY+Dc+16}" text-anchor="${an}" class="sm" opacity="${s.ohP}" dy="18">overhang above (dashed)</text>`}
+  if(s.leak>0){const lo=s.leak*(1-s.done),p=M([Dc+140,-140*k]),q=M([0,Dc*k]),lx=c.sg>0?c.XL-10:c.XR+10,an=c.sg>0?'end':'start';
+    o+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="var(--leak)" stroke-width="1.6" stroke-dasharray="6 4" opacity="${lo}"/>
+    <text x="${lx}" y="${c.WY+Dc+28}" text-anchor="${an}" class="lbl" style="fill:var(--leak)" opacity="${lo}">sun slips past</text>
+    <text x="${lx}" y="${c.WY+Dc+46}" text-anchor="${an}" class="lbl" style="fill:var(--leak)" opacity="${lo}">the overhang's end</text>`}
+  if(s.fin>0){if(f>.3)o+=`<polygon class="dv" points="${Q(rectL(0,f,-8,0))}"/>`;
+    if(s.ext>.95){const lx=c.sg>0?c.XL-E-10:c.XR+E+10,an=c.sg>0?'end':'start';o+=`<text x="${lx}" y="${c.WY+c.D/2-4}" text-anchor="${an}" class="lbl">extended ${c.m(c.LK)}</text><text x="${lx}" y="${c.WY+c.D/2+23}" text-anchor="${an}" class="lbl">past the jamb</text>`}
+    if(s.fin>.95&&s.ext<.05){const lx=c.sg>0?c.XL-14:c.XR+14,an=c.sg>0?'end':'start';o+=`<text x="${lx}" y="${c.WY+c.D/2+5}" text-anchor="${an}" class="lbl">fin, depth ${c.m(c.D)}</text>`}}
+  return o+scale+`<text x="20" y="40" class="ttl">Plan</text>`+badge(s.litP,s.beam>.99?1:0);
+}
+
+function sect(s,c){
+  const k=c.ks, Wd=c.Hp, WX=c.WX, M=p=>[WX-p[0],c.YH+p[1]], Q=a=>P(a.map(M)), sF=Wd+110;
+  const end=x=>[-(sF-x)/k,sF], a=Wd/2-s.beam*Wd/2, b=Wd/2+s.beam*Wd/2, Dh=s.ohS*c.D;
+  let o=hatch('hs');
+  o+=`<g opacity="${s.win}"><line x1="0" y1="${c.YF}" x2="${WX}" y2="${c.YF}" stroke="var(--ink)" stroke-width="1.4"/>
+  <rect x="${WX}" y="${c.YC-12}" width="${WT}" height="${c.YH-c.YC+12}" fill="url(#hs)" class="wl"/><rect x="${WX}" y="${c.YS}" width="${WT}" height="${c.YF-c.YS+14}" fill="url(#hs)" class="wl"/>
+  <rect x="${WX+WT}" y="${c.YC-12}" width="${600-WX-WT}" height="12" fill="url(#hs)" class="wl"/><rect x="${WX+WT}" y="${c.YF}" width="${600-WX-WT}" height="14" fill="url(#hs)" class="wl"/>
+  <line x1="${WX+6}" y1="${c.YH}" x2="${WX+6}" y2="${c.YS}" class="gl"/><line x1="${WX+11}" y1="${c.YH}" x2="${WX+11}" y2="${c.YS}" class="gl"/>
+  <text x="${WX-14}" y="${c.YF-10}" text-anchor="end" class="sm">Exterior</text><text x="${WX+WT+14}" y="${c.YF+34}" class="sm">Interior</text>
+  <path d="M${WX+150} ${c.YH}V${c.YS}M${WX+144} ${c.YH}h12M${WX+144} ${c.YS}h12" class="dim"/><text transform="translate(${WX+168} ${(c.YH+c.YS)/2}) rotate(90)" text-anchor="middle" class="sm">H = ${c.m(Wd)}</text></g>`;
+  const fs=s.fin*(1-s.ext);
+  if(s.ext>.95)o+=`<text x="${WX-c.D-8}" y="${c.YH+30}" text-anchor="end" class="sm">overhang continues beyond the cut</text>`;
+  if(fs>.003)o+=`<rect x="${WX-fs*c.D}" y="${c.YH}" width="${fs*c.D}" height="${Wd}" fill="var(--ink)" fill-opacity=".1" stroke="var(--ink)" stroke-width="1.2"/>${fs>.95?`<text x="${WX-c.D-8}" y="${c.YH+30}" text-anchor="end" class="sm">fin, seen beyond</text>`:''}`;
+  if(s.beam>0){
+    const L=Math.max(a,Dh*k), cr=x=>[x/k,0];
+    let poly;
+    if(L>=b)poly=[[F,a-F*k],cr(a),cr(b),[F,b-F*k]];
+    else{poly=[[F,a-F*k],a<L?cr(a):[0,a]];if(a<L)poly.push(cr(L),[0,L]);poly.push([0,b],[F,b-F*k])}
+    if(Dh>.5)o+=`<polygon class="gh" opacity="${s.ohS}" points="${Q(band(k,a,b))}"/><polygon class="gh" opacity="${s.ohS}" points="${Q(inside(k,Wd,a,b,end))}"/>`;
+    o+=`<polygon class="bm" points="${Q(poly)}"/>`;
+    if(b-L>.3)o+=`<polygon class="bm" points="${Q(inside(k,Wd,L,b,end))}"/>`;
+    s.litS=b-L>.3;
+  }
+  if(s.ray>0&&s.beam<1){const p=M([F,Wd/2-F*k]),q=M(end(Wd/2));o+=`<line x1="${p[0]}" y1="${p[1]}" x2="${lerp(p[0],q[0],s.ray)}" y2="${lerp(p[1],q[1],s.ray)}" class="ray" stroke-width="2.5" opacity="${1-s.beam}"/>`}
+  if(s.ang>0){const L=330*s.ang,ex=WX-L*Math.cos(rad(c.alt)),ey=c.YS-L*Math.sin(rad(c.alt));
+    o+=`<g><line x1="${WX}" y1="${c.YS}" x2="${WX-210*s.ang}" y2="${c.YS}" class="dim" stroke-dasharray="5 4"/><line x1="${WX}" y1="${c.YS}" x2="${ex}" y2="${ey}" class="ray" stroke-width="2"/>
+    <path d="${arc(WX,c.YS,58,180,180+c.alt*s.ang)}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>${sun(ex,ey,s.ang)}
+    <text x="${WX-74}" y="${c.YS-14}" class="lbl" text-anchor="end" opacity="${s.ang}">Altitude ${c.alt}°</text>
+    <text x="${WX-74}" y="${c.YS+20}" class="sm" text-anchor="end" opacity="${s.ang}">horizontal</text></g>`}
+  if(s.ohS>0){o+=`<rect x="${WX-Dh}" y="${c.YH-11}" width="${Dh}" height="11" class="dv"/>`;
+    const p=M([Dh+160,-160*k]),q=M([0,Dh*k]);o+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" class="ray" stroke-dasharray="6 4" stroke-width="1.6"/>`;
+    if(s.ohS>.97)o+=`<path d="M${WX-c.D} ${c.YH-30}H${WX}M${WX-c.D} ${c.YH-36}v12M${WX} ${c.YH-36}v12" class="dim"/><text x="${WX-c.D-8}" y="${c.YH-26}" text-anchor="end" class="lbl">D = ${c.m(c.D)}</text>`}
+  return o+scale+`<text x="20" y="40" class="ttl">Section</text>`+badge(s.litS,s.beam>.99?1:0);
+}
+
+const T=c=>({off:Math.abs(c.off),D:c.m(c.D),LK:c.m(c.LK)});
+const steps=[
+ {t:'Get ready',tw:[],
+  ex:c=>'Have a sheet, pencil, scale ruler and protractor ready. Read the data above: window size, the direction the window faces, and the sun\'s altitude and azimuth at the hour you want to shade. Press Next to start.',
+  you:c=>`Prepare a sheet, pencil, scale ruler and protractor. Work at 1:25 (1 m = 4 cm). Read the data above: this window is ${c.W.toFixed(2)} m wide and ${c.H.toFixed(2)} m high, faces ${dirName(c.face)} (${c.face}°), and the sun is at altitude ${c.alt}°, azimuth ${c.az}°.`},
+ {t:'Draw the window in plan and section',tw:[['win',0,.8]],
+  ex:c=>'Draw the window to be shaded in both views, side by side and at the same scale. The plan gives the window width (W) and, with north up, the direction it faces. The section gives its height (H) and sill level.',
+  you:c=>`Draw the plan with north up: a 0.20 m wall with a ${c.W.toFixed(2)} m opening (${(c.W*4).toFixed(1)} cm at 1:25), exterior on the ${dirName(c.face)} side. Beside it, at the same scale, draw the section: the ${c.H.toFixed(2)} m high window (${(c.H*4).toFixed(1)} cm), sill 1.00 m above the floor.`},
+ {t:'Draw the sun\'s altitude and azimuth',tw:[['ang',0,1]],
+  ex:c=>`Take the sun position for the hour you want to shade. Plan: draw a north line from the window centre and measure the azimuth ${c.az}° clockwise from north. The window faces ${c.face}°, so the sun comes ${T(c).off}° off the window's facing direction (${c.az}° − ${c.face}°). Section: draw a horizontal line from the sill and measure the altitude ${c.alt}° up from it.`,
+  you:c=>`Plan: from the window centre draw a north line, then measure the azimuth ${c.az}° clockwise from north and draw the sun direction. How many degrees is the sun off the window's facing direction (${c.face}°)? Section: from the sill draw a horizontal line and measure the altitude ${c.alt}° up from it.`},
+ {t:'Draw the sunlight as a beam, not a line',tw:[['ray',0,.35],['beam',.4,1]],
+  ex:c=>'A single ray only gives the direction. Sunlight falls on the whole window, so draw a band of parallel rays exactly as wide as the window in plan and as tall as the window in section, each edge ray through a window edge. Inside, the beam stops where it meets the wall reveal or the floor: light never passes through a wall.',
+  you:c=>'In both views draw the two edge rays, parallel to your sun line, through the two edges of the window, and shade the band between them. Continue the beam into the room and stop it where it meets the reveal (the wall\'s thickness) or the floor.'},
+ {t:'Start in one view and block the full beam',tw:[['ohS',.05,.9]],
+  ex:c=>`Start where the problem is clearest. The sun is high, so in section a horizontal overhang works: lengthen it until the ray grazing its tip lands on the sill. D = H ÷ tan(altitude) = ${c.H.toFixed(2)} ÷ tan ${c.alt}° = ${T(c).D}. The blocked part of the beam is now faded; the section reads as fully shaded.`,
+  you:c=>'In section, draw a horizontal overhang at the window head. Lengthen it until the sun ray that grazes its tip lands exactly on the sill. Measure its depth D on your drawing and check it with D = H ÷ tan(altitude).'},
+ {t:'Draw it in the other view and check again',tw:[['ohP',0,.6],['leak',.6,1]],
+  ex:c=>`Draw the same overhang in plan, dashed because it sits above the cut plane. The beam it blocks fades. But in plan the sun is oblique: rays from the side slip past the end of the overhang and still reach the window (red), in a strip up to ${T(c).LK} wide at the ${c.side} jamb. The section alone could not show this.`,
+  you:c=>'Draw your overhang in plan, dashed, with the depth D you found. From its outer corner on the sun side, draw a sun ray to the window. Does any sunlight still reach the window past the end of the overhang? Shade that part in red.'},
+ {t:'Complete the device: add a vertical fin',tw:[['fin',.05,.85],['done',.85,1]],
+  ex:c=>`Close the leak with a vertical fin at the ${c.side} (sun-side) jamb, as deep as the overhang (${T(c).D}), running from sill to overhang. Add it to the section, seen beyond the cut. The beam past both devices is faded: the window is fully shaded at this hour.`,
+  you:c=>'Add a vertical fin at the sun-side jamb to block the red strip. How deep must it be? Draw it in plan, and in section as seen beyond the cut. Check that both views are now fully shaded.'},
+ {t:'Another solution: extend the overhang sideways',tw:[['ext',.05,.9]],
+  ex:c=>'',
+  you:c=>`A design problem rarely has only one right answer: there is more than one solution to this one. Instead of the vertical fin, extend the horizontal overhang past the ${c.side} (sun-side) jamb so the side rays hit it too. How far must it extend? Use the width of the red strip from step 5. On a new sketch, draw the extended overhang in plan (dashed) without the fin, and check that both views are still fully shaded.`},
+];
+let N=6;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches, DUR=RM?1:3800, HOLD=1400;
+const $=id=>document.getElementById(id);
+let mode='ex', c=derive(CASES.ex), k=0, t=1, auto=false, phase='draw', fb='', raf=0, last=0, hold=0;
+
+function state(){const s={win:0,ang:0,ray:0,beam:0,ohS:0,ohP:0,leak:0,fin:0,done:0,ext:0};
+  steps.forEach((st,i)=>{if(i>k)return;st.tw.forEach(([key,t0,t1])=>{s[key]=i<k?1:ease(cl((t-t0)/(t1-t0)))})});return s}
+function draw(){const s=state();$('plan').innerHTML=plan(s,c);$('sect').innerHTML=sect(s,c)}
+function dataLine(){$('data').innerHTML=`<b>${mode==='ex'?'Worked example':'Your case'}:</b> window ${c.W.toFixed(2)} m wide × ${c.H.toFixed(2)} m high, sill 1.00 m, faces ${dirName(c.face)} (${c.face}°) · <b>Sun:</b> altitude ${c.alt}°, azimuth ${c.az}° (clockwise from north)`}
+function ui(){
+  const you=mode==='you';
+  $('work').classList.toggle('you',you);
+  $('num').textContent=k===0?'Before you start':`Step ${k} of ${N}`;
+  $('ttl').textContent=(you&&k>0?'Your turn: ':'')+steps[k].t;
+  $('txt').textContent=(you?steps[k].you:steps[k].ex)(c);
+  $('fb').textContent=fb;$('fb').className=fb?(fb.startsWith('✓')?'good':'bad'):'';$('fb').hidden=!fb;
+  let h='';
+  if(!you){
+    h=`<button data-act="prev" aria-label="Previous step" ${k===0?'disabled':''}>← Back</button><button data-act="rep" ${k===0?'disabled':''}>Replay step</button><button data-act="play" class="${k<N?'pri':''}">${auto?'Pause':'Play all'}</button>`;
+    h+=k<N?`<button data-act="next" class="pri">Next →</button>`:`<button data-act="mode-you" class="pri">Now it's your turn →</button>`;
+    $('dots').innerHTML=steps.slice(0,N+1).map((st,i)=>`<button data-act="go" data-i="${i}" ${i===k?'aria-current="step"':''} aria-label="${i?'Step '+i+': ':''}${st.t}">${i}</button>`).join('');
+  }else{
+    $('dots').innerHTML='';
+    if(k===0)h=`<button data-act="ready" class="pri">I'm ready, start step 1</button>`;
+    else if(phase==='draw')h=`<button data-act="reveal" class="pri">I've drawn it, show the answer</button>`;
+    else if(phase==='anim')h=`<button disabled>Drawing the answer…</button>`;
+    else if(phase==='check')h=`<button data-act="right" class="yes">✓ I did it right</button><button data-act="wrong" class="no">✗ I got it wrong</button><button data-act="rep">Watch again</button>`;
+    else h=`<button data-act="restart">Start over</button><button data-act="mode-quiz" class="pri">Go to the quiz →</button>`;
+  }
+  $('ctl').innerHTML=h;
+  document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+}
+function tick(ts){const dt=last?ts-last:16;last=ts;
+  if(t<1){t=Math.min(1,t+dt/DUR);draw();if(t>=1&&mode==='you'&&phase==='anim'){phase='check';ui()}}
+  else if(auto){hold+=dt;if(hold>HOLD){hold=0;if(k<N){k++;t=0;ui()}else{auto=false;ui()}}}
+  raf=(t<1||auto)?requestAnimationFrame(tick):0;if(!raf)last=0}
+function run(){if(!raf){last=0;raf=requestAnimationFrame(tick)}}
+function go(i){k=Math.max(0,Math.min(N,i));t=k===0?1:0;hold=0;ui();draw();if(t<1)run()}
+function setMode(m){mode=m;N=m==='you'?7:6;auto=false;fb='';phase='draw';
+  $('work').hidden=m==='quiz';$('quiz').hidden=m!=='quiz';
+  if(m!=='quiz'){c=derive(CASES[m]);k=0;t=1;dataLine();ui();draw()}else ui();
+  scrollTo({top:0,behavior:RM?'auto':'smooth'})}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mode)return setMode(b.dataset.mode);
+  const a=b.dataset.act;if(!a)return;
+  if(a==='next')go(k+1);else if(a==='prev')go(k-1);else if(a==='go')go(+b.dataset.i);
+  else if(a==='rep'){t=0;run();if(mode==='you'){phase='anim';ui()}}
+  else if(a==='play'){if(auto){auto=false;ui()}else{auto=true;go(k===N?1:Math.max(1,k))}}
+  else if(a==='mode-you')setMode('you');else if(a==='mode-quiz')setMode('quiz');
+  else if(a==='ready'){fb='';k=1;t=0;phase='draw';ui();draw()}
+  else if(a==='reveal'){fb='';phase='anim';t=0;ui();run()}
+  else if(a==='right'){if(k<N){fb='✓ Well done. On to the next step.';k++;t=0;phase='draw';ui();draw()}else{fb='✓ Your design is complete: both views are fully shaded. Now try the quiz at home.';phase='end';ui()}}
+  else if(a==='wrong'){fb='Not yet. Read the instructions again, correct your drawing, then compare again.';t=0;phase='draw';ui();draw()}
+  else if(a==='restart'){setMode('you')}
+});
+addEventListener('keydown',e=>{if(mode!=='ex'||e.target.closest('button'))return;if(e.key==='ArrowRight')go(k+1);if(e.key==='ArrowLeft')go(k-1)});
+
+{const q=derive(CASES.quiz);
+ $('quiz').innerHTML=`<h2>Quiz to bring next time to class</h2>
+ <p>Design the solar control for this window on your own, following the six steps. Draw plan and section side by side at 1:25 and keep all construction lines visible.</p>
+ <table><tbody>
+ <tr><td>Window width × height</td><td>${q.W.toFixed(2)} m × ${q.H.toFixed(2)} m</td></tr>
+ <tr><td>Window faces</td><td>${dirName(q.face)} (${q.face}°)</td></tr>
+ <tr><td>Sun altitude</td><td>${q.alt}°</td></tr>
+ <tr><td>Sun azimuth (clockwise from north)</td><td>${q.az}°</td></tr>
+ </tbody></table>
+ <ol>
+ <li>Draw the window in plan (north up) and section, at the same scale.</li>
+ <li>Draw the sun's azimuth in plan and its altitude in section.</li>
+ <li>Draw the sun beam as wide and as tall as the window, stopping it at walls and floor.</li>
+ <li>Design a horizontal overhang in section. What is its depth D?</li>
+ <li>Draw it in plan. Does sun still reach the window? At which jamb, and over what width?</li>
+ <li>Complete the device so both views are fully shaded. What do you add, where, and how deep?</li>
+ </ol>`}
+setMode('ex');
+}
+</script>
+</body>
+</html>
