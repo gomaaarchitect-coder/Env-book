@@ -573,8 +573,7 @@ const WEEK_MAP=[
  {n:8,label:'Week 8',chapters:['ch8'],starterKey:null,setKey:null},
  {n:9,label:'Week 9',chapters:['ch9'],starterKey:'w9',setKey:'w9'},
  {n:10,label:'Week 10',chapters:['ch10'],starterKey:'w10',setKey:'w10'},
- {n:11,label:'Week 11',chapters:['ch11'],starterKey:'w11',setKey:'w11'},
- {n:12,label:'Week 12',chapters:['ch11'],starterKey:'w12',setKey:'w12'},
+ {n:11,label:'Weeks 11–12',chapters:['ch11'],starterKey:'w11',setKey:'w11'},
  {n:13,label:'Week 13 — Integration Studio',chapters:[],starterKey:'w13',setKey:null}
 ];
 
@@ -1468,7 +1467,7 @@ async function accSet(uid,ok){
 }
 
 /* ===== Attendance (iedbook/attendance/w{n}/$uid = {lec,sec}) + per-student week locks (iedbook/studentLocks/$uid/$chId = true) ===== */
-const ATT_WEEKS=Array.from({length:15},(_,i)=>{const n=i+1,w=WEEK_MAP.find(x=>x.n===n);return {n,label:w?w.label.replace(/ — .*/,''):'Week '+n,chapters:w?w.chapters:[]};});
+const ATT_WEEKS=Array.from({length:15},(_,i)=>{const n=i+1,w=WEEK_MAP.find(x=>x.n===n);return {n,label:'Week '+n,chapters:w?w.chapters:[]};});
 let attendance={},studentLocks={},attLoaded=false;
 const attOf=(n,uid)=>((attendance['w'+n]||{})[uid])||{};
 const attTaken=(n,k)=>Object.values(attendance['w'+n]||{}).some(v=>v&&v[k]);

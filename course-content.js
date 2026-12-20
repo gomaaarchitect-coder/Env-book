@@ -169,9 +169,9 @@ prep:{
 /* ---------- Weekly retrieval starters: 5 Qs, self-scored, keyed by week ---------- */
 starters:{
   w2:[
-    {cov:"rec1", covLabel:"last week", q:"In the Week 1 sealed-building exercise, name at least one of the things you had to control to survive.", model:"Any of: oxygen, CO2, temperature, water, food, energy, waste."},
-    {cov:"rec1", covLabel:"last week", q:"In one sentence, what did the sealed-building exercise teach about environmental architecture?", model:"It showed that a building is essentially a life-support system — environmental architecture is a designed built environment that protects human comfort and health, just like the resources we had to control to survive."},
-    {cov:"rec1", covLabel:"last week", q:"The built environment's relationship to nature is best described using which word from Week 1 — and why?", model:"Controller — it can be a good controller (e.g. blocking excessive heat) or a bad one (e.g. also blocking the view); environmental design is finding that balance."},
+    {cov:"rec1", covLabel:"last week", q:"A building is completely sealed from the outside. Name at least one thing that must be controlled inside it to keep the occupants alive.", model:"Any of: oxygen, CO2, temperature, water, food, energy, waste."},
+    {cov:"rec1", covLabel:"last week", q:"In one sentence, why can a building be described as a life-support system?", model:"Because it controls the resources people need to survive (air, temperature, water, food, energy, waste) — environmental architecture is a designed built environment that protects human comfort and health."},
+    {cov:"rec1", covLabel:"last week", q:"Is the built environment best described as a mirror, an enemy or a controller of the relationship between people and nature — and why?", model:"Controller — it can be a good controller (e.g. blocking excessive heat) or a bad one (e.g. also blocking the view); environmental design is finding that balance."},
     {cov:"rec1", covLabel:"last week", q:"Name two of the course's four pillars.", model:"Any two of: Life between buildings (natural forces), Nature protection (biodiversity), Comfort & human-nature relationship (ventilation/daylight/views), Building physics (calculating the forces)."},
     {cov:"rec1", covLabel:"last week", q:"Give one example of a design decision that is not environmentally neutral, and explain why in one line.", model:"Any concrete example that ties a specific design decision to a real environmental consequence, e.g. 'a large west window increases afternoon heat gain and forces more cooling energy.'"}
   ],
@@ -180,71 +180,66 @@ starters:{
     {cov:"rec1", covLabel:"last week", q:"Why does 'my building is wavy' fail as a design concept statement?", model:"It's just an adjective describing form — no environmental force and no spatial strategy are named, so it isn't a concept."},
     {cov:"rec2", covLabel:"2–3 weeks ago", q:"True or false, with one line of reasoning: environmental architecture only cares about human comfort, not the natural environment.", model:"False — environmental architecture also cares for the natural environment; in nature, resources regulate themselves, and good design should work with those cycles."},
     {cov:"rec2", covLabel:"2–3 weeks ago", q:"Name one of the four pillars of the course.", model:"Any of: Life between buildings, Nature protection, Comfort & human-nature relationship, Building physics."},
-    {cov:"rec2", covLabel:"2–3 weeks ago", q:"A building blocks 100% of direct summer sun on its west window but also fully blocks the sea view. Using Week 1's framework, is this good or bad design, and why?", model:"Partial success — blocking excess heat is good control, but fully blocking the view is bad control; environmental design is finding the balance, not maximising one side."}
+    {cov:"rec2", covLabel:"2–3 weeks ago", q:"A building blocks 100% of direct summer sun on its west window but also fully blocks the sea view. Judge the building as a controller between people and nature: is this good or bad design, and why?", model:"Partial success — blocking excess heat is good control, but fully blocking the view is bad control; environmental design is finding the balance, not maximising one side."}
   ],
   w4:[
     {cov:"rec1", covLabel:"last week", q:"A roof garden using randomly chosen ornamental plants, picked purely for looks, is best described as ___. Why?", model:"Greening — species were chosen for visual effect, not because they perform a specific environmental job."},
-    {cov:"rec1", covLabel:"last week", q:"Name one environmental 'job' a living system can do for a building, per Session 3.", model:"Any of: thermal protection, noise & pollution protection, microclimate regulation, habitat restoration/connectivity, UHI & stormwater management."},
+    {cov:"rec1", covLabel:"last week", q:"Name one environmental 'job' a living system can do for a building.", model:"Any of: thermal protection, noise & pollution protection, microclimate regulation, habitat restoration/connectivity, UHI & stormwater management."},
     {cov:"rec2", covLabel:"2–3 weeks ago", q:"'My building teaches people about the environment' fails as a concept statement for the same reason as 'my building is wavy.' Why?", model:"It's still just an intention with no named environmental force and no spatial strategy — a concept needs all three parts of the equation."},
     {cov:"rec2", covLabel:"2–3 weeks ago", q:"Give one example of an environmental force that could be man-made (not natural).", model:"E.g. traffic noise from a road, or an adjacent building blocking a view — any man-made force works."},
-    {cov:"rec3", covLabel:"4+ weeks ago", q:"A lecture claims 'this building is fully green because it has solar panels.' What is this argument missing, using Week 1's framing?", model:"It treats 'green' as a single bolt-on feature rather than a whole life-support system — it ignores the building's full relationship with comfort, view, water, waste and the natural environment."}
+    {cov:"rec3", covLabel:"4+ weeks ago", q:"A lecture claims 'this building is fully green because it has solar panels.' What is this argument missing, if a building is understood as a whole life-support system?", model:"It treats 'green' as a single bolt-on feature rather than a whole life-support system — it ignores the building's full relationship with comfort, view, water, waste and the natural environment."}
   ],
   w5:[
-    {cov:"rec1", covLabel:"last week", q:"How many stakeholder perspectives argue the biodiversity motion in the Week 4 debate? Name them if you can.", model:"Four — Developers, Designers, Environmentalists, and the Financial sector."},
-    {cov:"rec1", covLabel:"last week", q:"What three ingredients make an argument strong, per Week 4?", model:"A claim + evidence + anticipating the counterargument."},
+    {cov:"rec1", covLabel:"last week", q:"How many stakeholder groups have a position on making biodiversity requirements mandatory in major urban developments? Name them if you can.", model:"Four — Developers, Designers, Environmentalists, and the Financial sector."},
+    {cov:"rec1", covLabel:"last week", q:"What three ingredients make an argument strong?", model:"A claim + evidence + anticipating the counterargument."},
     {cov:"rec2", covLabel:"2–3 weeks ago", q:"Biodiversity design starts from which question (not 'what looks nice')?", model:"'What environmental jobs need doing, and can living systems do them?'"},
     {cov:"rec2", covLabel:"2–3 weeks ago", q:"In one line, what is Urban Heat Island (UHI)?", model:"Urban materials (pavement, roofs, walls) store heat during the day and release it back after sunset, keeping cities hotter at night."},
     {cov:"rec3", covLabel:"4+ weeks ago", q:"A hospital wing needs privacy from a busy road but also year-round daylight. Write a one-sentence concept statement for it (Intention + Force + Strategy).", model:"Any answer naming an intention (e.g. calm, private healing spaces), a force (road noise/visibility), and a strategy (e.g. an angled facade with high clerestory glazing that screens the road view while admitting daylight) — graded on all three parts being present, not exact wording."}
   ],
-  /* Verbatim from Dr. Gomaa's Assignments & Assessment Pack, §1.2 "Sample Starter — Week 6 (covers W5, W4, W2-3)" */
+  /* From Dr. Gomaa's Assignments & Assessment Pack, §1.2 "Sample Starter — Week 6 (covers W5, W4, W2-3)" */
   w6:[
     {cov:"rec1", covLabel:"last week", q:"On the equinox at solar noon in Alexandria (lat ~31°N), is the sun due south, due east, or overhead? Sketch the approximate altitude angle.", model:"Due south — not overhead. Reading the class sun-path diagram, the equinox line sits below the summer-solstice line at every hour including noon, so the noon altitude is high but short of overhead; the sun tracks the southern sky at this latitude."},
     {cov:"rec1", covLabel:"last week", q:"Which day has the longest daytime hours in Egypt, and what is the name of that day?", model:"21 June — the summer solstice — has the longest daytime hours of the year."},
-    {cov:"rec2", covLabel:"2–3 weeks ago", q:"Give one argument a DEVELOPER used against mandatory biodiversity requirements, and the strongest one-line rebuttal from the ENVIRONMENTALIST side.", model:"Any reasonable pairing works, e.g. Developer: mandatory biodiversity requirements add construction cost and reduce sellable/rentable area, hurting project feasibility. Environmentalist rebuttal: the unpriced costs of losing urban biodiversity (heat, poor air quality, lost resilience) are paid later by the same city and its residents — full lifecycle cost, not just up-front budget, is the fair comparison."},
+    {cov:"rec2", covLabel:"2–3 weeks ago", q:"Give one argument a DEVELOPER could use against mandatory biodiversity requirements, and the strongest one-line rebuttal from the ENVIRONMENTALIST side.", model:"Any reasonable pairing works, e.g. Developer: mandatory biodiversity requirements add construction cost and reduce sellable/rentable area, hurting project feasibility. Environmentalist rebuttal: the unpriced costs of losing urban biodiversity (heat, poor air quality, lost resilience) are paid later by the same city and its residents — full lifecycle cost, not just up-front budget, is the fair comparison."},
     {cov:"rec2", covLabel:"2–3 weeks ago", q:"A roof garden of randomly chosen ornamental species: biodiversity design or greening? Justify in one sentence.", model:"Greening — the species were chosen mainly for visual/feel-good effect, not because they were selected to perform a specific environmental job."},
     {cov:"rec3", covLabel:"4+ weeks ago", q:"Write a one-sentence concept statement for a library on a site with strong western sun and a quiet park to the north, using the equation (Intention + Force + Strategy).", model:"Any answer naming an intention (e.g. a calm, comfortable reading environment), a force (strong western sun / quiet northern park), and a strategy (e.g. a buffered, minimally-glazed west facade with the main reading room opening north to the park) — graded on all three parts being present."}
   ],
   w7:[
-    {cov:"rec1", covLabel:"last week", q:"A floor plate is rotated 90° on the same site, same materials. Per Week 6, what happens to its cooling energy need, and why?", model:"It changes — often substantially. Even though the floor area and materials are identical, rotation changes which facades catch high summer sun; an east-west long axis exposes large easy-to-shade north/south faces, while a north-south long axis exposes large hard-to-shade east/west faces."},
+    {cov:"rec1", covLabel:"last week", q:"A rectangular floor plate (long sides facing north and south) is rotated 90° on the same site, with the same materials. What happens to its cooling energy need, and why?", model:"It changes — often substantially. Even though the floor area and materials are identical, rotation changes which facades catch high summer sun; an east-west long axis exposes large easy-to-shade north/south faces, while a north-south long axis exposes large hard-to-shade east/west faces."},
     {cov:"rec1", covLabel:"last week", q:"In one line, name the zonal-orientation move for placing heat-tolerant service spaces (stairs, stores) on a hot climate site.", model:"Bank them on the hottest exposure (typically west) as a thermal buffer, shielding more sensitive occupied spaces beyond them."},
-    {cov:"rec2", covLabel:"2–3 weeks ago", q:"Which statement about the equinox sun path is correct, per Week 5's sun-path diagram?", model:"The equinox line sits below the summer-solstice line at every hour, including noon — the equinox sun never climbs as high as the summer solstice sun; equinox simply means day and night are equal in length."},
+    {cov:"rec2", covLabel:"2–3 weeks ago", q:"On the sun-path diagram, is the equinox line above or below the summer-solstice line at noon, and what does 'equinox' mean?", model:"The equinox line sits below the summer-solstice line at every hour, including noon — the equinox sun never climbs as high as the summer solstice sun; equinox simply means day and night are equal in length."},
     {cov:"rec2", covLabel:"2–3 weeks ago", q:"At 4pm near the summer solstice in Alexandria, which facade of a north–south long-axis building catches the sun hardest, and why?", model:"The west facade (or west end) — by 4pm the sun is low in the sky and has swung round toward the west (low altitude, westward azimuth), striking west-facing glazing almost horizontally."},
-    {cov:"rec3", covLabel:"4+ weeks ago", q:"Write a one-line design-concept statement (Intention + Force + Strategy) for a small office responding to Week 6's hot-climate orientation rule.", model:"Any answer naming an intention (e.g. comfortable, low-energy offices), a force (strong summer sun / welcome winter sun), and a strategy tied to orientation (e.g. an east-west long axis with shaded south glazing and minimal west openings) — graded on all three parts being present."}
+    {cov:"rec3", covLabel:"4+ weeks ago", q:"Write a one-line design-concept statement (Intention + Force + Strategy) for a small office in a hot climate with strong summer sun and welcome winter sun. Use the building's orientation as the strategy.", model:"Any answer naming an intention (e.g. comfortable, low-energy offices), a force (strong summer sun / welcome winter sun), and a strategy tied to orientation (e.g. an east-west long axis with shaded south glazing and minimal west openings) — graded on all three parts being present."}
   ],
   w9:[
-    {cov:"rec1", covLabel:"last week", q:"Per Week 7, which statement about fixing a failing OTTV is correct?", model:"Reducing WWR and improving the glazing's solar control (lower SHGC, external shading) are usually the highest-leverage fixes — not thickening the opaque wall — because glass conducts and gains heat far faster than wall."},
+    {cov:"rec1", covLabel:"last week", q:"What are the two best tools to reduce OTTV in a typical building, and why?", model:"Reducing WWR and improving the glazing's solar control (lower SHGC, external shading) are usually the highest-leverage fixes — not thickening the opaque wall — because glass conducts and gains heat far faster than wall."},
     {cov:"rec1", covLabel:"last week", q:"Two buildings enclose the same volume; Building A is a compact cube, Building B is a thin slab. Which has the higher SA/V, and what does that mean for heat exchange?", model:"Building B (the thin slab) has the higher SA/V — more external skin per unit volume, so it exchanges more heat with the outside than the compact cube."},
-    {cov:"rec2", covLabel:"2–3 weeks ago", q:"Which statement matches Week 6's hot-climate orientation rule?", model:"Reject as much summer solar radiation as possible while admitting a controlled amount of winter sun — not block all sun year-round, and not admit maximum sun year-round."},
+    {cov:"rec2", covLabel:"2–3 weeks ago", q:"What should building orientation achieve in a hot climate, in summer and in winter?", model:"Reject as much summer solar radiation as possible while admitting a controlled amount of winter sun — not block all sun year-round, and not admit maximum sun year-round."},
     {cov:"rec2", covLabel:"2–3 weeks ago", q:"In one line, why does an east–west long-axis building generally outperform a north–south long-axis one in a hot climate?", model:"Its long faces (north/south) are easy to shade because the sun is high there; its short faces (east/west) — hard to shade because the sun is low and side-on — are minimised."},
-    {cov:"rec3", covLabel:"4+ weeks ago", q:"A west-facing facade is overheating. Propose ONE biodiversity-based (Week 3) intervention that could help, and name which of the five environmental jobs it performs.", model:"E.g. a planted vertical screen or tree canopy on the west facade performing thermal protection (shading solar gain) — any answer naming a living-systems strategy and one of the five jobs (thermal protection, noise/pollution protection, microclimate regulation, habitat restoration/connectivity, UHI/stormwater management) is accepted."}
+    {cov:"rec3", covLabel:"4+ weeks ago", q:"A west-facing facade is overheating. Propose ONE biodiversity-based intervention that could help, and name the environmental job it performs.", model:"E.g. a planted vertical screen or tree canopy on the west facade performing thermal protection (shading solar gain) — any answer naming a living-systems strategy and one of the five jobs (thermal protection, noise/pollution protection, microclimate regulation, habitat restoration/connectivity, UHI/stormwater management) is accepted."}
   ],
   w10:[
-    {cov:"rec1", covLabel:"last week", q:"Which statement is correct, per Week 9?", model:"Each facade needs a device matched to its own solar angles — a west facade typically needs vertical fins, not a horizontal overhang; a north facade does NOT need the same shading as a west facade."},
+    {cov:"rec1", covLabel:"last week", q:"Do all facades of a building need the same shading device? Explain, and name a suitable device for a west facade.", model:"No. Each facade needs a device matched to its own solar angles — a west facade typically needs vertical fins, not a horizontal overhang; a north facade does NOT need the same shading as a west facade."},
     {cov:"rec1", covLabel:"last week", q:"A 2 m tall south window needs shading when the solar altitude is 60°. Give the projection formula and the approximate depth.", model:"P = H / tan(altitude) = 2 / tan(60°) ≈ 2 / 1.73 ≈ 1.15 m."},
-    {cov:"rec2", covLabel:"2–3 weeks ago", q:"Which statement about OTTV is correct, per Week 7?", model:"Glazing usually dominates OTTV because its U-value is far higher than the wall's and it admits solar gain directly — the roof can also contribute a lot due to its large area, but thickening the opaque wall is rarely the best fix."},
+    {cov:"rec2", covLabel:"2–3 weeks ago", q:"Which part of the envelope usually dominates OTTV — opaque wall, glazing or roof — and why?", model:"Glazing usually dominates OTTV because its U-value is far higher than the wall's and it admits solar gain directly — the roof can also contribute a lot due to its large area, but thickening the opaque wall is rarely the best fix."},
     {cov:"rec2", covLabel:"2–3 weeks ago", q:"A wall is 30 m² with WWR 0.4. What is the glazing area and the opaque wall area?", model:"Glazing area = 30 × 0.4 = 12 m². Opaque wall area = 30 − 12 = 18 m²."},
-    {cov:"rec3", covLabel:"4+ weeks ago", q:"Using Week 5's sun-path idea, explain in one line why a west-facing window is the classic overheating problem even though a south window gets more overhead sun exposure at noon.", model:"At solar noon the south sun is high and easy to shade with a modest overhang; in late afternoon the west sun is low and shines almost horizontally under any overhang, straight onto west glass — while air temperatures are already at their daily peak."}
+    {cov:"rec3", covLabel:"4+ weeks ago", q:"Thinking about the sun's path through the day, explain in one line why a west-facing window is the classic overheating problem even though a south window gets more overhead sun exposure at noon.", model:"At solar noon the south sun is high and easy to shade with a modest overhang; in late afternoon the west sun is low and shines almost horizontally under any overhang, straight onto west glass — while air temperatures are already at their daily peak."}
   ],
+  /* Chapter 11 (Weeks 11–12) has ONE starter: the former w11 and w12 starters merged, duplicates removed */
   w11:[
-    {cov:"rec1", covLabel:"last week", q:"ADF of a room is 1.8%. Is this within the healthy range? If not, name the two variables in the ADF formula you would change first and why.", model:"1.8% is below the healthy 3–6% band, so the room is under-lit. The two easiest-to-change levers are usually window area (W) and interior surface reflectance (R): increasing W directly raises light entering, and raising R (lighter interior finishes) boosts ADF via the (1−R²) term without adding extra glazing or solar heat gain."},
+    {cov:"rec1", covLabel:"last week", q:"The ADF of a room is 1.8%. Is this within the healthy range? List the four factors that affect ADF, then name the two you would change first and why.", model:"1.8% is below the healthy 3–6% band, so the room is under-lit. ADF depends on four factors together: window area, glazing transmittance, angle of visible sky, and interior surface reflectance. Any two are accepted with a reason: window area (more glazing raises light directly), transmittance (higher T lets more light through), angle of visible sky (less or lighter-coloured obstruction), reflectance (lighter finishes bounce more light via the (1−R²) term). Reflectance and angle of visible sky are usually the cheapest first moves, since they add no extra glazing or solar heat gain."},
     {cov:"rec1", covLabel:"last week", q:"What is the difference between daylight and sunlight, and which one do we design work-lighting around?", model:"Sunlight is a focused, orientation-dependent beam of light and heat present only on clear days, creating bright/dark patches; daylight (skylight) is the diffuse, even light from the whole sky, present on clear and overcast days alike. Work-lighting is designed around daylight (ADF), not direct sunlight."},
-    {cov:"rec2", covLabel:"2–3 weeks ago", q:"An east window receives sun at altitude 70° and azimuth 90° at 9am in summer. Horizontal overhang or vertical louvers — which matters more here? One line of reasoning.", model:"A horizontal overhang matters more here: altitude 70° is high, so a shallow overhang can intercept the ray, and azimuth 90° (due east) is directly on-axis with the east window's own facing — little side-swing to demand vertical fins."},
-    {cov:"rec3", covLabel:"4+ weeks ago", q:"Without calculating, rank for heat gain: 10 m² west glazing (U=5.0), 42 m² north wall (U=0.3), 96 m² roof (U=0.54). Reasoning in one line each.", model:"Roof — largest area (96 m²) plus near-constant, close-to-overhead sun, usually dominates despite a middling U-value. West glazing — small area but U=5.0 (roughly 10× the wall's) plus direct solar gain makes it a close second. North wall — lowest U-value and almost no direct sun at this latitude, contributes least."},
-    {cov:"rec3", covLabel:"4+ weeks ago", q:"In the OTTV exercise, your group's hypothesis was wrong about which surface dominated. Why is the roof often underestimated?", model:"Students tend to focus on glazing because it 'looks' leaky (high U-value, visible sun), but the roof's much larger area and constant, nearly overhead solar exposure all day mean its total contribution is often larger than intuition suggests — area is easy to underweight against a dramatic U-value difference."}
-  ],
-  w12:[
-    {cov:"rec1", covLabel:"last week", q:"Which statement is correct, per Week 10?", model:"ADF depends on four levers together (window area, transmittance, angle of visible sky, reflectance) — more glass alone can raise heat gain and glare without giving the best daylight result; 'more glass = more daylight = better' is a misconception."},
-    {cov:"rec1", covLabel:"last week", q:"A room's ADF comes out at 2.1%. Name two of the four ADF levers you could change first, and why.", model:"Any two of: window area (more glazing raises light directly), glazing transmittance (higher T lets more light through), angle of visible sky (less/lighter-coloured obstruction), interior reflectance (lighter finishes bounce more light via the (1−R²) term) — reflectance and angle of visible sky are usually the cheapest first moves since they add no extra glazing or solar heat gain."},
-    {cov:"rec2", covLabel:"2–3 weeks ago", q:"Which device is best matched to a west-facing window, per Week 9?", model:"Vertical louvers/fins — the west sun is low and side-on in the afternoon, so a horizontal overhang would let it straight through."},
+    {cov:"rec2", covLabel:"2–3 weeks ago", q:"Choose a horizontal overhang or vertical louvers for each window, with one line of reasoning each: (a) an east window when the sun is at altitude 70° and azimuth 90°; (b) a west window in the late afternoon.", model:"(a) A horizontal overhang: altitude 70° is high, so a shallow overhang can intercept the ray, and azimuth 90° (due east) is directly on-axis with the window — little side-swing to demand vertical fins. (b) Vertical louvers/fins: the west sun is low and side-on in the afternoon, so a horizontal overhang would let it straight through."},
     {cov:"rec2", covLabel:"2–3 weeks ago", q:"In one line, why does a shading device's required projection grow deeper as solar altitude drops?", model:"Because projection P = H/tan(altitude); as altitude falls, tan(altitude) falls, so the required depth P grows — a low sun demands an impractically deep horizontal device, which is why low-altitude orientations use vertical fins instead."},
-    {cov:"rec3", covLabel:"4+ weeks ago", q:"Write a one-line concept statement (Intention + Force + Strategy) that combines a daylight need (Week 10) with a shading need (Week 9) for a west-facing classroom.", model:"Any answer naming an intention (e.g. glare-free daylit classroom), a force (harsh low west afternoon sun threatening both heat and glare), and a strategy (e.g. vertical fins plus a light-shelf/high-reflectance interior to hit healthy ADF without direct west glare) — graded on all three parts being present."}
+    {cov:"rec3", covLabel:"4+ weeks ago", q:"Without calculating, rank for heat gain: 10 m² west glazing (U=5.0), 42 m² north wall (U=0.3), 96 m² roof (U=0.54). Reasoning in one line each.", model:"Roof — largest area (96 m²) plus near-constant, close-to-overhead sun, usually dominates despite a middling U-value. West glazing — small area but U=5.0 (about 17× the wall's) plus direct solar gain makes it a close second. North wall — lowest U-value and almost no direct sun at this latitude, contributes least."},
+    {cov:"rec3", covLabel:"4+ weeks ago", q:"A west-facing classroom needs good daylight but suffers from low afternoon sun. Write a one-line concept statement for it (Intention + Force + Strategy) that answers both the daylight and the shading need.", model:"Any answer naming an intention (e.g. glare-free daylit classroom), a force (harsh low west afternoon sun threatening both heat and glare), and a strategy (e.g. vertical fins plus a light-shelf/high-reflectance interior to hit healthy ADF without direct west glare) — graded on all three parts being present."}
   ],
   w13:[
-    {cov:"rec1", covLabel:"last week", q:"Which statement is correct about natural ventilation, per Weeks 11–12?", model:"Ventilation also delivers fresh air, removes stale air, and supports Indoor Air Quality (IAQ) and health — it isn't only about thermal comfort, and cross ventilation and the stack effect are two distinct mechanisms (wind-driven vs. buoyancy-driven)."},
+    {cov:"rec1", covLabel:"last week", q:"Is natural ventilation only about thermal comfort? Explain, and name the two mechanisms that drive it.", model:"No. Ventilation also delivers fresh air, removes stale air, and supports Indoor Air Quality (IAQ) and health — it isn't only about thermal comfort. The two mechanisms are wind-driven (pressure: single-sided and cross ventilation) and buoyancy-driven (temperature: the stack effect)."},
     {cov:"rec1", covLabel:"last week", q:"A room has an airflow rate Q = 2 m³/s and a volume of 150 m³. Calculate the ACH.", model:"ACH = (Q × 3600) / V = (2 × 3600) / 150 = 7200 / 150 = 48 ACH."},
-    {cov:"rec2", covLabel:"2–3 weeks ago", q:"Which is a healthy ADF range, per Week 10?", model:"3–6%."},
+    {cov:"rec2", covLabel:"2–3 weeks ago", q:"What is the healthy range for the Average Daylight Factor (ADF)?", model:"3–6%."},
     {cov:"rec2", covLabel:"2–3 weeks ago", q:"In one line, why does painting an external obstruction white help daylight without adding any glazing?", model:"It raises the effective angle of visible sky (roughly +6°) and boosts reflected light bouncing into the window, raising ADF via both the θ term and general reflected light — with zero extra window area or solar heat gain."},
-    {cov:"rec3", covLabel:"4+ weeks ago", q:"Your project's west facade must satisfy OTTV (Week 7), shading (Week 9) and ventilation (Weeks 11–12) at the same time. Name one design conflict between two of these systems and how you would resolve it.", model:"E.g. a large west opening helps cross ventilation but raises west OTTV and needs deep shading; resolve with a moderate, shaded, operable opening (vertical louvers/fins sized to the low west sun) sized for effective airflow rather than maximum glazing — any answer naming a genuine conflict between two named systems and a concrete resolution is accepted."}
+    {cov:"rec3", covLabel:"4+ weeks ago", q:"A building's west facade must satisfy OTTV, shading and natural ventilation at the same time. Name one design conflict between two of these systems and how you would resolve it.", model:"E.g. a large west opening helps cross ventilation but raises west OTTV and needs deep shading; resolve with a moderate, shaded, operable opening (vertical louvers/fins sized to the low west sun) sized for effective airflow rather than maximum glazing — any answer naming a genuine conflict between two named systems and a concrete resolution is accepted."}
   ]
 },
 
@@ -267,16 +262,16 @@ sets:{
       q:"Write a full concept statement (Intention + Force + Strategy) for a small library on a site with strong western afternoon sun and a quiet park to the north. Then write one line justifying each of the three parts.",
       rubric:{setup:"Force (western sun) and site condition (quiet north park) correctly identified", execution:"All three equation parts present: intention, force, strategy", interpretation:"Statement is testable — names a real spatial move, not just an adjective"}},
     {n:5, kind:"review W1", type:"mcq",
-      q:"Per Week 1, environmental architecture is best defined as:",
+      q:"Environmental architecture is best defined as:",
       opts:["A style choice for the façade","A designed built-environment that protects human comfort and health","A purely decorative exercise","A way to cut construction costs"], correct:1,
-      solution:"This is the Week 1 definition directly: environmental architecture is a designed built-environment that protects human comfort and health, and also cares for the natural environment."},
+      solution:"By definition, environmental architecture is a designed built-environment that protects human comfort and health, and also cares for the natural environment."},
     {n:6, kind:"review W1", type:"handwritten",
-      q:"Sketch and briefly explain (5 lines max) one design change you would make to a building you know, to improve how it controls heat, view, or air — using Week 1's 'good vs bad controller' framework.",
-      rubric:{setup:"A specific real building/element is identified", execution:"The change is described as a concrete design move, not a vague wish", interpretation:"Explanation connects the change to the good/bad controller balance from Week 1"}}
+      q:"Sketch and briefly explain (5 lines max) one design change you would make to a building you know, to improve how it controls heat, view, or air. Explain how it makes the building a better controller between people and nature.",
+      rubric:{setup:"A specific real building/element is identified", execution:"The change is described as a concrete design move, not a vague wish", interpretation:"Explanation connects the change to the good/bad controller balance"}}
   ]},
   w3:{ meta:"Biodiversity jobs + greening judgment · 6 problems · ~70 min", problems:[
     {n:1, kind:"current topic", type:"mcq",
-      q:"New York's Central Park is presented in Session 3 as an example of biodiversity performing which job?",
+      q:"New York's Central Park is a well-known example of biodiversity performing which job?",
       opts:["Thermal protection","Regulation of microclimate","Protection from noise and pollution","Habitat restoration/connectivity"], correct:1,
       solution:"Central Park is the class example for microclimate regulation — a large green space that measurably cools its surrounding urban area."},
     {n:2, kind:"current topic", type:"mcq",
@@ -312,10 +307,10 @@ sets:{
       opts:["Equal day and night; noon sun is lower in the sky than at the summer solstice","Equal day and night; noon sun is higher in the sky than at the summer solstice","Longest day of the year; noon sun is at its highest","Shortest day of the year; noon sun is at its lowest"], correct:0,
       solution:"21 March is the equinox — day equals night. On the sun-path diagram, the equinox line sits below the summer-solstice line at every hour including noon, because the sun hasn't yet climbed to its highest summer position."},
     {n:4, kind:"current topic", type:"handwritten",
-      q:"Draw the sun's location at 10am, 12pm and 4pm at equinox on the class sun-path diagram, and identify which surfaces of the given building are hit at each time.",
+      q:"Draw the sun's location at 10am, 12pm and 4pm at equinox on the class sun-path diagram, and identify which facades of a simple rectangular building (facing north, south, east and west) are hit at each time.",
       rubric:{setup:"All three times correctly located on the diagram", execution:"Sun position and ray drawn accurately for each time", interpretation:"Correct facade(s) identified as struck, with reasoning"}},
     {n:5, kind:"review W3", type:"mcq",
-      q:"Which of these is one of the five environmental jobs living systems can perform, per Session 3?",
+      q:"Which of these is one of the five environmental jobs living systems can perform?",
       opts:["Aesthetic branding","Regulation of microclimate","Reducing construction cost","Increasing floor area"], correct:1,
       solution:"Regulation of microclimate is one of the five jobs (alongside thermal protection, noise/pollution protection, habitat restoration/connectivity, and UHI/stormwater management)."},
     {n:6, kind:"review W2", type:"handwritten",
@@ -324,11 +319,11 @@ sets:{
   ]},
   w6:{ meta:"Orientation reasoning + zonal placement · 6 problems · ~70 min", problems:[
     {n:1, kind:"current topic", type:"mcq",
-      q:"An Alexandria office block has a fixed floor area. Which long-axis orientation, per Week 6's hot-climate rule, generally costs the least cooling energy?",
+      q:"An Alexandria office block has a fixed floor area. Which long-axis orientation generally costs the least cooling energy?",
       opts:["North–south long axis (large east/west faces)","East–west long axis (large north/south faces)","Both cost exactly the same","It only depends on the roof colour"], correct:1,
       solution:"An east-west long axis gives large north and south faces — easy to shade because the sun is high there — and minimises the small, hard-to-shade east and west faces, where the sun is low and side-on. The north-south option flips this, exposing large east/west walls to harsh low-angle sun."},
     {n:2, kind:"current topic", type:"mcq",
-      q:"Two buildings have identical floor plates, materials and floor area — only their rotation on the site differs. Per Week 6, which statement is correct?",
+      q:"Two buildings have identical floor plates, materials and floor area — only their rotation on the site differs. Which statement is correct?",
       opts:["Their cooling energy needs will be identical, since the materials and area are unchanged","Their cooling energy needs can differ substantially, because rotation changes which facades face the sun","Rotation only matters if the floor area also changes","Orientation only affects daylight, never cooling energy"], correct:1,
       solution:"Orientation is a free move precisely because it changes performance at zero material cost — rotating the same floor plate changes which facades catch high summer sun and which stay shaded, directly changing cooling energy demand."},
     {n:3, kind:"current topic", type:"mcq",
@@ -343,16 +338,16 @@ sets:{
       opts:["High overhead, striking the roof","Low in the sky toward the west, striking west-facing surfaces hardest","Low in the sky toward the east","Below the horizon"], correct:1,
       solution:"By 4pm near the summer solstice the sun has dropped to a low altitude and swung round to a westward azimuth — this is exactly why west-facing surfaces take the worst late-afternoon solar punishment."},
     {n:6, kind:"review W2", type:"handwritten",
-      q:"Write a full concept statement (Intention + Force + Strategy) for the Week 6 office building, incorporating its orientation decision from Problem 4.",
+      q:"Write a full concept statement (Intention + Force + Strategy) for a 10,000 m² office building (70% offices, 30% services) on a site with strong western afternoon sun and a pleasant northern view. The strategy must include an orientation or zoning decision.",
       rubric:{setup:"Force (western sun / site conditions) correctly named", execution:"All three equation parts present: intention, force, strategy — strategy references the orientation/zoning decision", interpretation:"Statement is testable — names a real spatial move tied to the orientation choice, not just an adjective"}}
   ]},
   w7:{ meta:"OTTV surface-by-surface + SA/V ranking · 6 problems · ~80 min", problems:[
     {n:1, kind:"current topic", type:"mcq",
-      q:"Without calculating, for the in-class case-study building (N/S walls 42 m² WWR 0.3, E/W walls 28 m² WWR 0.3, roof 96 m² WWR 0; wall U=1.68, glazing U=5.0, roof U=0.54), which surface is most likely to dominate total heat gain?",
+      q:"Without calculating, for a building with the following envelope (N/S walls 42 m² WWR 0.3, E/W walls 28 m² WWR 0.3, roof 96 m² WWR 0; wall U=1.68, glazing U=5.0, roof U=0.54), which surface is most likely to dominate total heat gain?",
       opts:["The north wall, because it is the largest of the vertical walls","The roof, because of its large area and near-constant solar exposure, despite a mid-range U-value","The east wall, because mornings are always hottest","It's impossible to predict without a full calculation"], correct:1,
       solution:"The roof's 96 m² area (more than double any wall) combined with near-continuous, close-to-overhead solar exposure usually makes it the single largest contributor, even though its U-value (0.54) is actually the lowest of the three materials — area and solar exposure often outweigh a good U-value."},
     {n:2, kind:"current topic", type:"short",
-      q:"What is the glazing area of the west wall (28 m² total, WWR 0.3)?",
+      q:"What is the glazing area of a west wall (28 m² total, WWR 0.3)?",
       accept:["8.4","8.4 m2","8.4m2","8.4 m²","8.4 sqm","8.4 sq m"],
       solution:"Glazing area = 28 × 0.3 = 8.4 m² (leaving 19.6 m² of opaque wall)."},
     {n:3, kind:"current topic", type:"mcq",
@@ -360,23 +355,23 @@ sets:{
       opts:["Slab, Cube, Circular tower","Circular tower, Cube, Slab","Cube, Circular tower, Slab","Slab, Circular tower, Cube"], correct:1,
       solution:"For a fixed volume, the circular tower is the most compact (lowest SA/V), the cube is next most compact, and the thin elongated slab has by far the most external skin per unit volume (highest SA/V) — more surface means more heat exchange, but also more daylight/view/ventilation opportunity."},
     {n:4, kind:"current topic", type:"handwritten",
-      q:"Hand-calculate OTTV for the north wall of the case-study building (42 m², WWR 0.3, wall U=1.68, glazing U=5.0) using Q = (Aw·Uwall·ΔT) + (Ag·Uglass·ΔT) + (Ag·SHGC·SC·Isol). Assume ΔT = 8°C and a solar-gain term of 0 for the north wall (no direct sun most of the year at this latitude). Show your working and interpret the result.",
+      q:"Hand-calculate OTTV for a north wall (42 m², WWR 0.3, wall U=1.68, glazing U=5.0) using Q = (Aw·Uwall·ΔT) + (Ag·Uglass·ΔT) + (Ag·SHGC·SC·Isol). Assume ΔT = 8°C and a solar-gain term of 0 for the north wall (no direct sun most of the year at this latitude). Show your working and interpret the result.",
       rubric:{setup:"Glazing area (12.6 m²) and opaque wall area (29.4 m²) correctly split from the 42 m² total at WWR 0.3", execution:"Conduction terms correctly computed: Aw·Uwall·ΔT = 29.4×1.68×8 ≈ 395 W; Ag·Uglass·ΔT = 12.6×5.0×8 = 504 W; solar term = 0", interpretation:"Total Qnorth ≈ 899 W; despite zero solar gain the glazing conduction term already exceeds the wall's, reinforcing why glazing dominates even on a low-sun facade"}},
     {n:5, kind:"review W6", type:"mcq",
-      q:"Per Week 6, for a hot-climate mass, the orientation rule is to:",
+      q:"For a building mass in a hot climate, the orientation rule is to:",
       opts:["Admit maximum sun in every season for daylight","Reject as much summer solar radiation as possible while admitting a controlled amount in winter","Block all sun in every season, including winter","Ignore solar angles and design only for wind"], correct:1,
       solution:"The hot-climate orientation rule: reject summer radiation, admit a controlled amount of welcome winter sun — this is the seasonal asymmetry behind the E-W long-axis strategy."},
     {n:6, kind:"review W6", type:"handwritten",
-      q:"Sketch and briefly justify (5 lines max) the zonal orientation you would choose for a hot-climate office with strong western sun, applying Week 6's thermal-buffer idea.",
-      rubric:{setup:"West sun correctly identified as the dominant threat", execution:"Services/less-sensitive spaces zoned to the west as a buffer; occupied spaces zoned elsewhere", interpretation:"Justification ties the zoning explicitly to Week 6's thermal-buffer / hot-climate rule"}}
+      q:"Sketch and briefly justify (5 lines max) the zonal orientation you would choose for a hot-climate office with strong western sun, using the thermal-buffer idea.",
+      rubric:{setup:"West sun correctly identified as the dominant threat", execution:"Services/less-sensitive spaces zoned to the west as a buffer; occupied spaces zoned elsewhere", interpretation:"Justification ties the zoning explicitly to the thermal-buffer / hot-climate rule"}}
   ]},
   w9:{ meta:"Shading device selection & sizing · 6 problems · ~75 min", problems:[
     {n:1, kind:"current topic", type:"mcq",
-      q:"A west-facing window overheats every afternoon. Per Week 9, which device is the right first choice?",
+      q:"A west-facing window overheats every afternoon. Which device is the right first choice?",
       opts:["A horizontal overhang, since overhangs work on every facade","Vertical louvers/fins, because the afternoon west sun is low in altitude and side-on in azimuth","No device is needed on west facades","A skylight, to redirect the sun upward"], correct:1,
       solution:"Low, side-on afternoon sun on a west facade slips straight under a horizontal overhang. Vertical fins, sized to the azimuth swing, are the correct first move — a horizontal device only works well where the sun stays high, typically south."},
     {n:2, kind:"current topic", type:"mcq",
-      q:"Which pairing of orientation and device is correct at this latitude, per Week 9?",
+      q:"Which pairing of orientation and device is correct at Egypt's latitude?",
       opts:["South: vertical louvers · West: horizontal overhang","South: horizontal overhang · West: vertical louvers/movable screen","North: deep horizontal overhang · South: no device needed","East and West: no shading ever required"], correct:1,
       solution:"South sun stays relatively high, so a horizontal overhang or louvres work well there. West (and east) sun is low and side-on, so vertical fins or movable screens are needed — horizontal shelves cannot block near-horizontal rays."},
     {n:3, kind:"current topic", type:"short",
@@ -387,11 +382,11 @@ sets:{
       q:"Design the shading device to fully shade a 2×2 m west window when the solar elevation is 40° and the azimuth is 200°. Sketch the plan and section, and give the horizontal projection depth.",
       rubric:{setup:"Correctly identifies that altitude 40° is low, requiring a deep horizontal projection, and azimuth 200° is well off the west normal, requiring a vertical/fin component too", execution:"Projection computed: P = H/tan(40°) = 2/0.839 ≈ 2.38 m, and a vertical fin sized against the azimuth offset sketched", interpretation:"Recognises that the deep horizontal-only device is impractical alone, and that a combined (egg-crate style) or movable device is the realistic solution"}},
     {n:5, kind:"review W7", type:"mcq",
-      q:"Per Week 7, which surface property usually makes glazing the highest-leverage lever for reducing OTTV?",
+      q:"Which surface property usually makes glazing the highest-leverage lever for reducing OTTV?",
       opts:["Glazing typically has a much higher U-value than wall, and also admits direct solar gain","Glazing has zero U-value","Glazing never affects OTTV","Glazing only matters on north facades"], correct:0,
       solution:"Glazing conducts heat several times faster than an insulated wall (higher U-value) and additionally admits solar gain directly — a double effect that makes WWR and glazing quality the biggest levers on OTTV."},
     {n:6, kind:"review W7", type:"handwritten",
-      q:"For the Week 7 case-study south wall (42 m², WWR 0.3, wall U=1.68, glazing U=5.0), compute just the conduction terms (Aw·Uwall·ΔT and Ag·Uglass·ΔT) with ΔT = 8°C. Which term is larger, and by how much?",
+      q:"For a south wall (42 m², WWR 0.3, wall U=1.68, glazing U=5.0), compute just the conduction terms (Aw·Uwall·ΔT and Ag·Uglass·ΔT) with ΔT = 8°C. Which term is larger, and by how much?",
       rubric:{setup:"Glazing area (12.6 m²) and wall area (29.4 m²) correctly split", execution:"Aw·Uwall·ΔT = 29.4×1.68×8 ≈ 395 W; Ag·Uglass·ΔT = 12.6×5×8 = 504 W computed correctly", interpretation:"Correctly identifies the glazing conduction term as larger (504 vs 395 W, ≈109 W more) even before adding solar gain"}}
   ]},
   w10:{ meta:"ADF calculations + design levers · 6 problems · ~80 min (adapted from the Assessment Pack sample set)", problems:[
@@ -400,11 +395,11 @@ sets:{
       accept:["0.34","0.34%","~0.34%","0.3%","0.34 percent"],
       solution:"As = floor+ceiling+walls = 48+48+(48+36) = 180 m². ADF = 0.85×(3×30×0.6)/(180×(1−0.5²)) = 0.85×54/135 ≈ 0.34% — well below the healthy 3–6% band, so this room is poorly lit."},
     {n:2, kind:"current topic", type:"mcq",
-      q:"For that same room, the neighbour paints their facing wall white. What happens to θ (angle of visible sky) and to ADF?",
+      q:"A room's window faces a neighbouring building, and the neighbour paints that facing wall white. What happens to θ (angle of visible sky) and to ADF?",
       opts:["Both decrease","θ increases by about 6° (per the class rule) and ADF increases proportionally","Only ADF changes; θ stays the same","θ stays the same and ADF decreases"], correct:1,
       solution:"Painting an external obstruction light-coloured is equivalent to increasing the angle of visible sky by about 6°. Since ADF is directly proportional to θ, ADF rises by a similar relative amount — a real but modest gain, since no glazing was added."},
     {n:3, kind:"current topic", type:"mcq",
-      q:"Your ADF came out at 2.1%. Which of the four ADF levers is generally the CHEAPEST to change at design stage, since it needs no extra glazing or structural change?",
+      q:"A room's ADF comes out at 2.1%. Which of the four ADF levers is generally the CHEAPEST to change at design stage, since it needs no extra glazing or structural change?",
       opts:["Window area (Aw)","Interior surface reflectance (R) — e.g. lighter paint finishes","Angle of visible sky (θ) — usually fixed by neighbouring buildings","Glazing transmittance (Tr) — requires new glass"], correct:1,
       solution:"Reflectance is the cheapest lever: repainting interior surfaces lighter raises R (and therefore ADF via the (1−R²) term) with no new glazing, no structural change, and no added solar heat gain."},
     {n:4, kind:"review W9", type:"handwritten",
@@ -418,9 +413,10 @@ sets:{
       q:"A 10×10×3.6 m room has a 2 m² window (Tr=0.55, R=0.5, θ=25°). Compute the ADF (use C=0.85), then redesign (choose your own variables) to reach ADF = 4% with the smallest possible glazing increase. Show both calculations and justify your choice of lever.",
       rubric:{setup:"Baseline correctly computed: As=344 m², ADF ≈ 0.09% — confirming the room is severely under-lit", execution:"At least one lever combination (reflectance, transmittance, angle of visible sky, and/or a modest window-area increase) is chosen and correctly recalculated to approach ADF ≈ 4%", interpretation:"Justifies the chosen combination as minimising added glazing — e.g. leaning on reflectance/transmittance/θ before enlarging the window, since those levers add no extra solar heat gain"}}
   ]},
-  w11:{ meta:"Predict-healthy-ventilation reasoning + review ADF · 6 problems · ~75 min", problems:[
+  /* Chapter 11 (Weeks 11–12) has ONE set: the former w11 and w12 sets merged */
+  w11:{ meta:"Natural ventilation: reach, airflow rate, ACH, cross & stack effect, airflow-path design · 10 problems · ~140 min", problems:[
     {n:1, kind:"current topic", type:"mcq",
-      q:"A room has openings on only ONE wall. Per Week 11, how deep into the room does single-sided ventilation typically reach, compared to cross ventilation?",
+      q:"A room has openings on only ONE wall. How deep into the room does single-sided ventilation typically reach, compared to cross ventilation?",
       opts:["As deep as cross ventilation — opening count doesn't matter","Only about 2× the floor-to-ceiling height — much shallower than cross ventilation's ~5×H reach","Single-sided ventilation always reaches the entire room","Single-sided ventilation works only with mechanical fans"], correct:1,
       solution:"Single-sided (one-wall) ventilation reaches roughly 2× the floor-to-ceiling height; cross ventilation, with openings on different pressure zones, reaches about 5×H — much deeper into the plan."},
     {n:2, kind:"current topic", type:"mcq",
@@ -428,41 +424,31 @@ sets:{
       opts:["Yes — one large window is always enough for the whole room","Only partially — it's single-sided ventilation, reaching about 2×H ≈ 6.4 m from that wall, so the far side of this 9–12 m room is poorly served","No — without cross ventilation, single-sided ventilation never works at all","Yes, because the window area (3.5 m²) alone guarantees healthy ACH everywhere"], correct:1,
       solution:"One openable wall gives single-sided ventilation, reaching only ≈2×H ≈ 6.4 m from the window. In a room 9–12 m across, the far corners stay poorly ventilated — a second opening on an opposite/leeward wall would be needed for effective cross flow."},
     {n:3, kind:"current topic", type:"short",
-      q:"For that same window (2.5×1.4 m opening) with wind speed 1.5 m/s, calculate the airflow rate Q = v·A (in m³/s).",
+      q:"Wind at 1.5 m/s passes through a 2.5×1.4 m window opening. Calculate the airflow rate Q = v·A (in m³/s).",
       accept:["5.25","5.25 m3/s","5.25m3/s","5.25 m³/s","5.3 m3/s","5.3"],
       solution:"Q = v·A = 1.5 × 3.5 = 5.25 m³/s (window area = 2.5×1.4 = 3.5 m²)."},
-    {n:4, kind:"current topic", type:"handwritten",
-      q:"Redesign the room in Problems 2–3 to achieve effective cross ventilation without changing the wind conditions. Sketch the plan changes (opening placement) and explain, in 5 lines max, why your redesign works.",
-      rubric:{setup:"Correctly identifies the missing leeward/opposite opening as the core problem", execution:"Sketch shows a second opening on the opposite or an adjacent leeward wall, positioned to draw air across the occupied zone, sized comparably to the inlet", interpretation:"Explanation ties the fix to the ~5×H cross-ventilation reach versus the ~2×H single-sided limit"}},
-    {n:5, kind:"review W10", type:"mcq",
-      q:"Per Week 10, a room's ADF comes out at 1.2%. This is:",
-      opts:["Within the healthy 3–6% range","Below the healthy range — the room is under-lit","Above the healthy range — the room has too much glare","ADF has no defined healthy range"], correct:1,
-      solution:"1.2% sits below the healthy 3–6% ADF band, meaning the room is under-lit and will rely heavily on artificial lighting."},
-    {n:6, kind:"review W10", type:"handwritten",
-      q:"A 8×6×3 m room has a 3 m² window (Tr=0.6), angle of visible sky 30°, average reflectance 0.5. Using C=0.85, compute the ADF and judge whether it's healthy. Show your working.",
-      rubric:{setup:"Correct formula written: ADF = C×(Aw·θ·Tr)/(As·(1−R²))", execution:"As=180 m² and ADF≈0.34% correctly computed", interpretation:"Correctly judges the result as well below the healthy 3–6% range"}}
-  ]},
-  w12:{ meta:"Airflow rate, cross & stack ACH + airflow-path design · 6 problems · ~80 min", problems:[
-    {n:1, kind:"current topic", type:"short",
+    {n:4, kind:"current topic", type:"short",
       q:"A 5 m² opening has 3 m/s wind passing through it, into a room of volume 180 m³. Calculate the Air Change Rate (ACH).",
       accept:["300","300 ach","300 ac/h","300 air changes per hour","300.0"],
       solution:"Q = v·A = 3×5 = 15 m³/s. ACH = (Q×3600)/V = (15×3600)/180 = 54000/180 = 300 ACH."},
-    {n:2, kind:"current topic", type:"short",
+    {n:5, kind:"current topic", type:"handwritten",
+      q:"A 12×9 m room (H=3.2 m) has only one 2.5×1.4 m window, on one wall, with a light breeze of 1.5 m/s. Redesign the room to achieve effective cross ventilation without changing the wind conditions. Sketch the plan changes (opening placement) and explain, in 5 lines max, why your redesign works.",
+      rubric:{setup:"Correctly identifies the missing leeward/opposite opening as the core problem", execution:"Sketch shows a second opening on the opposite or an adjacent leeward wall, positioned to draw air across the occupied zone, sized comparably to the inlet", interpretation:"Explanation ties the fix to the ~5×H cross-ventilation reach versus the ~2×H single-sided limit"}},
+    {n:6, kind:"current topic", type:"short",
       q:"Using Q = Cd·A·√(2|ΔP|/ρ) with Cd=0.6, A=4 m², ΔP=0.4 Pa, ρ=1.2 kg/m³, calculate the airflow rate Q (m³/s).",
       accept:["1.96","1.96 m3/s","1.96m3/s","1.96 m³/s","2.0 m3/s","2 m3/s","1.95","1.97"],
       solution:"Q = Cd·A·√(2|ΔP|/ρ) = 0.6×4×√(2×0.4/1.2) = 2.4×√0.667 = 2.4×0.816 ≈ 1.96 m³/s."},
-    {n:3, kind:"current topic", type:"short",
+    {n:7, kind:"current topic", type:"short",
       q:"Using the stack-effect formula Q = Cd·A·√(2·g·h·(Ti−Te)/(Ti+Te)) with Cd=0.6, A=1.8 m², g=9.81 m/s², h=5 m, Ti=31°C, Te=21°C (use the temperatures directly, as introduced in class), calculate the airflow rate Q (m³/s).",
       accept:["4.69","4.69 m3/s","4.7","4.7 m3/s","4.69m3/s","4.69 m³/s"],
       solution:"Q = 0.6×1.8×√(2×9.81×5×(10/52)) = 1.08×√(98.1×0.1923) = 1.08×√18.87 = 1.08×4.34 ≈ 4.69 m³/s."},
-    {n:4, kind:"current topic", type:"handwritten",
-      q:"For the room in Problem 1 (5 m² opening, 180 m³ volume) there is suddenly NO wind at all. Redesign the room to still achieve natural ventilation using the stack effect alone. Sketch the plan/section changes and calculate the resulting ACH using reasonable values for h and ΔT that your sketch implies.",
+    {n:8, kind:"current topic", type:"handwritten",
+      q:"A room of volume 180 m³ has a single 5 m² opening, and there is NO wind at all. Redesign the room to achieve natural ventilation using the stack effect alone. Sketch the plan/section changes and calculate the resulting ACH using reasonable values for h and ΔT that your sketch implies.",
       rubric:{setup:"Correctly identifies buoyancy/stack as the wind-independent backup mechanism, with a high outlet and low inlet", execution:"Sketch shows a tall stack/solar chimney maximising inlet-to-outlet height h; plausible h and ΔT values are chosen and plugged into the stack formula", interpretation:"ACH computed from the chosen values and compared meaningfully against the ACH needed for healthy IAQ/cooling"}},
-    {n:5, kind:"review W9", type:"mcq",
-      q:"Per Week 9, which shading device is correct for a west-facing window?",
-      opts:["Horizontal overhang only, since the sun is always high on west facades","Vertical louvers/fins, because west afternoon sun is low in altitude and side-on in azimuth","No shading device is ever needed on west facades","An egg-crate device is the only option for any facade"], correct:1,
-      solution:"West afternoon sun is low in altitude and comes from a wide, side-on azimuth — a horizontal overhang lets it straight through, so vertical fins (or a movable screen) are the correct device."},
-    {n:6, kind:"review W9", type:"handwritten",
+    {n:9, kind:"review W10", type:"handwritten",
+      q:"A 8×6×3 m room has a 3 m² window (Tr=0.6), angle of visible sky 30°, average reflectance 0.5. Using C=0.85, compute the ADF and judge whether it's healthy. Show your working.",
+      rubric:{setup:"Correct formula written: ADF = C×(Aw·θ·Tr)/(As·(1−R²))", execution:"As=180 m² and ADF≈0.34% correctly computed", interpretation:"Correctly judges the result as well below the healthy 3–6% range"}},
+    {n:10, kind:"review W9", type:"handwritten",
       q:"Size the shading device to fully shade a 2×2 m east window when the solar elevation is 50° and azimuth is 100°. Sketch and give the horizontal projection depth.",
       rubric:{setup:"Correctly identifies altitude 50° as moderately low, requiring a deeper projection than a high-sun case", execution:"P = H/tan(50°) = 2/1.19 ≈ 1.68 m computed correctly", interpretation:"Notes the device is deeper than a high-sun case, and discusses whether a vertical component is also needed given azimuth 100°"}}
   ]}
@@ -496,7 +482,7 @@ challenges:{
  },
  "ch7": {
   "title": "Predict before you calculate",
-  "prompt": "Predict before calculating: for the building data given in class, which surface loses/gains the most heat — walls, glazing, or roof? Rank them and commit."
+  "prompt": "Predict before calculating: for the building (N/S walls 42 m² WWR 0.3, E/W walls 28 m² WWR 0.3, roof 96 m² WWR 0; wall U=1.68, glazing U=5.0, roof U=0.54), which surface loses/gains the most heat — walls, glazing, or roof? Rank them and commit."
  },
  "ch8": {
   "title": "Same volume, three shapes",
@@ -520,34 +506,34 @@ exits:{
   "transfer": "Your building keeps you alive by controlling air, heat and light. If the power and water both failed right now, which control would fail first — and what would you notice first?"
  },
  "ch2": {
-  "transfer": "Your one-sentence concept answered western sun and a northern park. What breaks in that concept if the site instead has no strong force at all — just a flat, average plot?"
+  "transfer": "A library's design concept answers strong western sun and a quiet park to the north. What breaks in that concept if the site instead has no strong force at all — just a flat, average plot?"
  },
  "ch3": {
-  "transfer": "Your list of measurable jobs relied on the roof taking planting and foot traffic. What breaks if the roof structure cannot take the extra load and there is no roof access at all?"
+  "transfer": "A roof garden is designed to perform measurable environmental jobs, and relies on the roof taking planting and foot traffic. What breaks if the roof structure cannot take the extra load and there is no roof access at all?"
  },
  "ch4": {
-  "transfer": "You argued for or against mandatory biodiversity requirements from your assigned role. What breaks in your argument if the opposing side proves the mandate raises housing costs by 15%?"
+  "transfer": "Choose a side: for or against mandatory biodiversity requirements in new developments. State your main argument in one line. What breaks in it if the opposing side proves the mandate raises housing costs by 15%?"
  },
  "ch5": {
-  "transfer": "You predicted which facade of the corniche hotel takes the worst solar punishment. What breaks in your prediction if the hotel were built much closer to the equator?"
+  "transfer": "Which facade of a hotel on Alexandria's corniche takes the worst solar punishment? What changes in your answer if the hotel were built much closer to the equator?"
  },
  "ch6": {
-  "transfer": "Your group picked the more expensive orientation for the rotated floor plate. What breaks in that reasoning if the site instead forces the long axis to run north–south?"
+  "transfer": "In a hot climate, a floor plate with its long axis running east–west usually costs less cooling energy than the same plate rotated 90°. What breaks in the design if the site forces the long axis to run north–south?"
  },
  "ch7": {
-  "transfer": "You ranked walls, glazing and roof by heat gain using OTTV logic. What breaks in your ranking if the glazing ratio drops to almost zero?"
+  "transfer": "Which surface usually gains the most heat in a hot climate: walls, glazing or roof? What changes in the ranking if the glazing ratio drops to almost zero?"
  },
  "ch8": {
-  "transfer": "You ranked three equal-volume shapes by cooling bill using surface-area-to-volume ratio. What breaks in that ranking if all three are shaded identically on every facade?"
+  "transfer": "Three buildings enclose the same volume: a compact cube, a thin slab and a circular tower. They are ranked by cooling bill using surface-area-to-volume ratio. Would anything break in that ranking if all three are shaded identically on every facade?"
  },
  "ch9": {
-  "transfer": "You proposed shading for a south window and a west window. What breaks in your south-facing device if the building moves to the southern hemisphere?"
+  "transfer": "A south window is shaded by a horizontal overhang and a west window by vertical fins. What changes in the south-facing device if the building moves to the southern hemisphere?"
  },
  "ch10": {
-  "transfer": "You estimated a minimal glazing ratio for daylight without glare. What breaks in your estimate if the room is twice as deep from the window wall?"
+  "transfer": "A room has just enough glazing to be well daylit without glare. What breaks if the room is twice as deep from the window wall?"
  },
  "ch11": {
-  "transfer": "Your group used a courtyard for stack ventilation — what breaks if the building is single-storey?"
+  "transfer": "A building uses a courtyard for stack ventilation. What breaks if the building is single-storey?"
  }
 },
 
