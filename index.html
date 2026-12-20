@@ -2750,8 +2750,8 @@ main button.sz-save:disabled,.btn-primary:disabled{opacity:.55}
         <p>Key quantities: <b>age of air</b> (older = warmer, more polluted), <b>ventilation rate</b> (L/s/person or ACH) and <b>air change rate</b> (ACH = volumes replaced per hour).</p>
         <div class="formula"><b>Airflow rate</b> &nbsp; Q = v · A &nbsp;&nbsp;|&nbsp;&nbsp; <b>ACH</b> = (Q × 3600) / V</div>
         <div class="formula"><b>Cross (wind):</b> Q = C<sub>d</sub>·A·√(2|ΔP|/ρ)</div>
-        <div class="formula"><b>Stack:</b> Q = C<sub>d</sub>·A·√( 2·g·h·(T<sub>i</sub>−T<sub>e</sub>)/(T<sub>i</sub>+T<sub>e</sub>) )</div>
-        <p>Worked example from class: 4 m/s wind through a 6 m² opening → Q = 24 m³/s; in a 100 m³ room that's a very high ACH. The stack example (T<sub>i</sub>=30°C, T<sub>e</sub>=20°C, A=2 m², h=6 m) shows buoyancy alone can ventilate when there is no wind.</p>
+        <div class="formula"><b>Stack:</b> Q = C<sub>d</sub>·A·√( 2·g·h·(T<sub>i</sub>−T<sub>e</sub>)/(T<sub>i</sub>+T<sub>e</sub>) ) &nbsp;&nbsp;|&nbsp;&nbsp; T<sub>i</sub>, T<sub>e</sub> in <b>kelvin</b> (K = °C + 273)</div>
+        <p>Worked example from class: 4 m/s wind through a 6 m² opening → Q = 24 m³/s; in a 100 m³ room that's a very high ACH. The stack example (T<sub>i</sub>=30°C=303 K, T<sub>e</sub>=20°C=293 K, A=2 m², h=6 m, C<sub>d</sub>=0.6) → Q = 0.6 × 2 × √(2 × 9.81 × 6 × 10/596) ≈ 1.69 m³/s, which shows buoyancy alone can ventilate when there is no wind.</p>
         <p class="note">Studied examples: KfW Frankfurt (among the most energy-efficient office towers) and Menara UMNO, Malaysia.</p>
         <div class="projgrid">
           <figure class="projfig">
