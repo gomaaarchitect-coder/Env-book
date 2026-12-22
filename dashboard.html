@@ -10,7 +10,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<link rel="stylesheet" href="course-ta.css?v=20261202">
+<link rel="stylesheet" href="course-ta.css?v=20261222">
 <style>
 :root{
   --bg:#FFFDF7;--panel:#fff;--ink:#16202B;--ink-soft:#475569;--line:#E8E3D5;
@@ -289,6 +289,18 @@ details.answers summary:hover{color:var(--accent)}
 .wl-ok{background:var(--good-bg);color:var(--good)}
 .wl-replay{white-space:pre-wrap;background:#FBFAF4;border:1px dashed var(--line);border-radius:8px;padding:8px;margin-top:6px;max-height:200px;overflow:auto;font-size:.84rem}
 .wl-item input[type=range]{width:100%;min-height:44px}
+.page-nav[hidden],.page-nav a[hidden]{display:none}
+.role-staff .admin-only{display:none!important}
+.class-box{display:flex;align-items:center;gap:8px;padding:10px 22px 4px;flex-wrap:wrap}.class-box[hidden]{display:none}
+.class-box label{font-weight:700;font-size:.86rem}
+.class-box select{min-height:44px;max-width:100%;border:1px solid #7C8594;border-radius:11px;padding:0 12px;font:inherit;font-weight:700;background:#fff;color:var(--ink)}
+.cls-tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.74rem;font-weight:700;background:var(--good-bg);color:#0B6348}.cls-tag.off{background:var(--warn-bg);color:var(--warn)}.cls-tag.on{background:var(--rec2-bg);color:var(--rec2)}
+.cls-pick{flex-basis:100%;border:0;border-top:1px solid var(--line);margin:0;padding:8px 0 0;min-width:0}.cls-pick legend{font-size:.82rem;font-weight:600;color:var(--ink-soft);padding:0}.cls-pick label{margin-inline-end:18px}
+.nc-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;max-width:820px;margin:0 0 14px}.nc-form label,.lg-form label{font-weight:600;font-size:.82rem}
+.nc-form input,.nc-form select,.lg-form input,.lg-form select{display:block;width:100%;min-height:44px;margin-top:4px;border:1px solid #7C8594;border-radius:9px;padding:6px 10px;font:inherit;font-size:.9rem;background:#fff;color:var(--ink)}
+.lg-form{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:0 0 12px}.lg-form label{flex:1 1 150px;max-width:240px}
+.lg-table{width:100%;border-collapse:collapse;font-size:.86rem;background:#fff}.lg-table th,.lg-table td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}.lg-table tbody tr{cursor:default}
+#sec-staff h3{font-size:.95rem;margin:14px 0 8px}
 </style>
 </head>
 <body>
@@ -296,9 +308,9 @@ details.answers summary:hover{color:var(--accent)}
 <!-- ===== Login ===== -->
 <div id="login" class="login">
   <div class="login-card">
-    <div style="text-align:center"><div class="ff" style="font-weight:700">Arab Academy — AEED Department</div><div style="color:var(--accent);font-weight:700;font-size:.85rem">EAR3301 · Instructor Dashboard</div></div>
-    <h2>Instructor sign-in</h2>
-    <p>Sign in with your instructor account to view student usage.</p>
+    <div style="text-align:center"><div class="ff" style="font-weight:700">Arab Academy — AEED Department</div><div style="color:var(--accent);font-weight:700;font-size:.85rem">Course Dashboard</div></div>
+    <h2>Instructor and assistant sign-in</h2>
+    <p>Sign in to open your classes. Assistants: sign in once, then ask for access.</p>
     <div id="loginErr" class="err" role="alert"></div>
     <button class="btn-google" onclick="gIn()"><span>G</span> Continue with Google</button>
     <label for="em">Email</label><input id="em" type="email" autocomplete="email">
@@ -343,12 +355,12 @@ details.answers summary:hover{color:var(--accent)}
     <div class="mast-lines">
       <div class="l1">Arab Academy for Science, Technology and Maritime Transport</div>
       <div class="l2">College of Engineering and Technology — Abu Qier Campus · Architectural Engineering and Environmental Design Department</div>
-      <div class="l4">Introduction to Environmental Design — EAR3301 · Student Usage Dashboard</div>
+      <div class="l4">Introduction to Environmental Design — <span data-course-code>EAR3301</span> · Student Usage Dashboard</div>
     </div>
     <div class="top-actions">
       <span class="who" id="who"></span>
-      <a class="btn btn-ghost" href="./" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" aria-label="Open the student book in a new tab">📖 Student view</a>
-      <a class="btn btn-ghost" href="./?view=full" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" aria-label="Open the full book with every chapter and task unlocked, in a new tab">📖 Full book</a>
+      <a class="btn btn-ghost admin-only" id="lnkStudent" href="./" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" aria-label="Open the student book in a new tab">📖 Student view</a>
+      <a class="btn btn-ghost" id="lnkFull" href="./?view=full" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" aria-label="Open the full book with every chapter and task unlocked, in a new tab">📖 Full book</a>
       <button class="btn btn-ghost" id="newMsgBtn" onclick="openComposer(null,this)">✉ New message</button>
       <span id="liveStatus" class="muted" role="status" aria-live="off" style="font-size:.8rem;align-self:center"></span>
       <button class="btn btn-ghost" onclick="load()">↻ Refresh</button>
@@ -356,13 +368,16 @@ details.answers summary:hover{color:var(--accent)}
     </div>
   </div>
 
-  <nav class="page-nav" aria-label="Instructor pages">
+  <div class="class-box no-print" id="classBox" hidden><label for="classSel">Class</label><select id="classSel" onchange="pickClass(this.value)"></select><span class="cls-tag off" id="closedNote" hidden>Closed, read-only</span></div>
+  <nav class="page-nav" aria-label="Dashboard pages">
     <a href="#dashboard" data-page="dashboard">Dashboard</a>
     <a href="#reports" data-page="reports">Reports</a>
     <a href="#attendance" data-page="attendance">Attendance</a>
     <a href="#ta" data-page="ta" hidden>Course TA</a>
     <a href="#controls" data-page="controls">Controls <span class="nav-badge" id="accBadge" hidden></span></a>
-    <a href="#editor" data-page="editor">Editor</a>
+    <a href="#editor" data-page="editor" hidden>Editor</a>
+    <a href="#classes" data-page="classes" hidden>Classes</a>
+    <a href="#staff" data-page="staff" hidden>Assistants <span class="nav-badge" id="stfBadge" hidden></span></a>
   </nav>
 
   <div class="wrap" id="page-dashboard">
@@ -490,6 +505,48 @@ details.answers summary:hover{color:var(--accent)}
     </section>
   </div>
 
+  <div class="wrap" id="page-classes" hidden>
+    <h1 class="page-title" tabindex="-1">Classes</h1>
+    <p class="muted">Each class has its own students, content, locks, attendance, messages and Course TA book. Changing one never changes another.</p>
+    <ul class="acc-list" id="clsList"></ul>
+    <section class="dash-sec"><h2>New class</h2>
+      <p class="lede">It starts with no students and no marks. Send the class its own student link, and upload its class list under Course TA, Course setup.</p>
+      <div class="nc-form">
+        <label>Class name, as students see it<input id="ncName" dir="auto" maxlength="120" placeholder="Spring 2026-2027 · Class A"></label>
+        <label>Semester<input id="ncTerm" dir="auto" maxlength="60" placeholder="Spring 2026-2027"></label>
+        <label>Class letter<input id="ncGroup" dir="auto" maxlength="20" placeholder="A"></label>
+        <label>Course code<input id="ncCode" maxlength="30" placeholder="EAR2311"></label>
+        <label>Course title<input id="ncTitle" dir="auto" maxlength="120" value="Introduction to Environmental Design"></label>
+        <label>First class day (week 1)<input id="ncStart" type="date"></label>
+        <label>Copy the content from<select id="ncContent"></select></label>
+        <label>Copy the grading rules from<select id="ncRules"></select></label>
+      </div>
+      <button type="button" class="btn btn-primary" style="min-height:44px" onclick="createClass(this)">Create class</button>
+      <div class="cmp-status" id="clsStatus" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <div class="wrap" id="page-staff" hidden>
+    <h1 class="page-title" tabindex="-1">Assistants</h1>
+    <section class="dash-sec" id="sec-staff" style="margin-top:10px">
+      <p class="lede">Send your assistant the address of this dashboard. They sign in and ask for access, and their request appears here. Assistants can read the book and students' work, control access, locks, attendance and the Course TA book, and message students. They cannot change the course content or delete students.</p>
+      <div id="stfList"><p class="muted">Loading…</p></div>
+      <div class="cmp-status" id="stfStatus" role="status" aria-live="polite"></div>
+    </section>
+    <section class="dash-sec" id="sec-log">
+      <h2>Activity log</h2>
+      <p class="lede">Every change an assistant saves, newest first. Only you can see it, and nobody can edit or delete an entry.</p>
+      <div class="lg-form">
+        <label>Class<select id="lgClass" onchange="renderLog()"></select></label><label>Assistant<select id="lgWho" onchange="renderLog()"></select></label><label>Kind of change<select id="lgAct" onchange="renderLog()"></select></label>
+        <label>From<input type="date" id="lgFrom" onchange="renderLog()"></label><label>To<input type="date" id="lgTo" onchange="renderLog()"></label>
+        <button type="button" class="btn btn-excel" style="min-height:44px" onclick="exportLog()">⬇ Export to Excel</button>
+      </div>
+      <p class="muted" id="lgCount" role="status" style="font-size:.84rem"></p>
+      <div style="overflow-x:auto"><table class="lg-table"><thead><tr><th scope="col">Time</th><th scope="col">Assistant</th><th scope="col">Class</th><th scope="col">Kind</th><th scope="col">What changed</th></tr></thead><tbody id="lgBody"></tbody></table></div>
+      <button type="button" class="btn btn-ghost" id="lgMore" hidden style="margin-top:10px;min-height:44px" onclick="logShow+=200;renderLog()">Show more</button>
+    </section>
+  </div>
+
   <div class="wrap" id="page-editor" hidden>
     <h1 class="page-title" tabindex="-1">Editor</h1>
     <p class="muted">Pick a week to review and edit everything students do that week. Saved edits reach a student the next time they open or reload the book. Each item keeps its original text through “Reset to original”.</p>
@@ -540,8 +597,8 @@ details.answers summary:hover{color:var(--accent)}
 
 <dialog id="taDlg" aria-labelledby="taDlgT"></dialog>
 
-<script src="course-content.js"></script>
-<script src="course-ta.js?v=20261202"></script>
+<script src="course-content.js?v=20261222"></script>
+<script src="course-ta.js?v=20261222"></script>
 <script>
 /* ===== PASTE THE SAME Firebase config you used in the book index.html ===== */
 const firebaseConfig={
@@ -587,7 +644,7 @@ function err(m){const e=document.getElementById('loginErr');e.textContent=m;e.cl
 function gIn(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>err(e.message));}
 function eIn(){const a=em.value.trim(),p=pw.value;if(!a||!p)return err('Enter email and password.');auth.signInWithEmailAndPassword(a,p).catch(e=>err(e.message));}
 function eUp(){const a=em.value.trim(),p=pw.value;if(!a||p.length<6)return err('Enter email and a 6+ char password.');auth.createUserWithEmailAndPassword(a,p).catch(e=>err(e.message));}
-function signOut(){window.CTA?.stop();if(usersRef){usersRef.off();usersRef=null;}auth.signOut();}
+function signOut(){window.CTA?.stop();stopStaff();if(usersRef){usersRef.off();usersRef=null;}auth.signOut();}
 
 function fmtDate(ts){if(!ts)return '—';const d=new Date(ts);return d.toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}
 function ago(ts){if(!ts)return '—';const s=(Date.now()-ts)/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';}
@@ -602,7 +659,7 @@ function summarize(uid,data){
   const reveals=Object.values(data.reveals||{}).reduce((s,n)=>s+(n||0),0);
   const time=Object.values(data.chapterStats||{}).reduce((s,c)=>s+(c.seconds||0),0);
   const completion=Math.round((visited+done)/(N_CHAPTERS+N_EXERCISES)*100);
-  return {uid,name:p.name||'(no name)',studentId:p.studentId||'—',email:p.email||'—',
+  return {uid,name:p.name||'(no name)',studentId:access.links[uid]||p.studentId||'—',email:p.email||'—',
     lastSeen:p.lastSeen||0,firstSeen:p.firstSeen||0,chapters:visited,done,answers,reveals,time,completion,data};
 }
 
@@ -627,7 +684,7 @@ function load(){
   if(usersRef)usersRef.off();
   clearTimeout(liveTimer); liveTimer=null;
   let first=true;
-  usersRef=db.ref(`${APP_KEY}/users`);
+  usersRef=db.ref(`${BASE}/users`);
   usersRef.on('value',snap=>{
     if(first){ first=false; applyUsers(snap); loadMessages(); loadLocks(); loadTaskLocks(); loadContent(); loadAccess(); loadAttendance(); window.CTA?.start(); return; }
     liveSnap=snap;
@@ -635,7 +692,7 @@ function load(){
   },e=>{
     document.getElementById('tbody').innerHTML='<tr><td colspan="10" class="loading">No access.</td></tr>';
     document.getElementById('authNotice').innerHTML=
-     `<div class="notice">⚠️ This account can’t read student data yet (<b>${e.message}</b>).<br>Add your instructor UID to the admin list in Firebase to grant access:<br><code>${APP_KEY}/admins/${me?me.uid:'YOUR_UID'} = true</code></div>`;
+     `<div class="notice">Student data could not be loaded (<b>${esc(e.message)}</b>). Press Refresh to try again.</div>`;
   });
 }
 
@@ -670,7 +727,7 @@ function render(){
       <td>${r.answers}</td>
       <td>${r.reveals}</td>
       <td>${mins(r.time)} min</td>
-      <td><button class="btn-msg" aria-label="Message ${esc(r.name)}" onclick="event.stopPropagation();openComposer('${r.uid}',this)">✉</button><button class="btn-del" onclick="event.stopPropagation();deleteStudent('${r.uid}',this)">Delete</button></td>
+      <td><button class="btn-msg" aria-label="Message ${esc(r.name)}" onclick="event.stopPropagation();openComposer('${r.uid}',this)">✉</button><button class="btn-del admin-only" onclick="event.stopPropagation();deleteStudent('${r.uid}',this)">Delete</button></td>
     </tr>
     <tr class="detail" id="d-${r.uid}" hidden><td colspan="10">${detailHtml(r)}</td></tr>`).join('');
 }
@@ -803,7 +860,7 @@ function exportEarlyWarningCSV(){
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
-  a.href=url; a.download='EAR3301_early_warning_'+w.label.replace(/[^\w]+/g,'_')+'.csv';
+  a.href=url; a.download=courseCode()+'_early_warning_'+w.label.replace(/[^\w]+/g,'_')+'.csv';
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
@@ -960,7 +1017,7 @@ function effLocks(){
 }
 async function loadLocks(){
   try{
-    const [a,b]=await Promise.all([db.ref(`${APP_KEY}/settings/locked`).get(),db.ref(`${APP_KEY}/settings/lockSchedule`).get()]);
+    const [a,b]=await Promise.all([db.ref(`${BASE}/settings/locked`).get(),db.ref(`${BASE}/settings/lockSchedule`).get()]);
     lockedRaw=a.val()||{}; lockSched=b.val()||{}; renderLocks();
     if(!loadLocks.t)loadLocks.t=setInterval(()=>{if(JSON.stringify(effLocks())!==lockKey)renderLocks();},20000);
   }
@@ -989,8 +1046,8 @@ function renderLocks(){
 async function toggleLock(n,btn){
   const w=WEEK_MAP.find(x=>x.n===n); const lock=!w.chapters.every(c=>locked[c]);
   const st=document.getElementById('lockStatus'); btn.disabled=true;
-  const upd={}; w.chapters.forEach(c=>{upd['locked/'+c]=lock?true:null; upd['lockSchedule/'+c]=null;});
-  try{ await db.ref(`${APP_KEY}/settings`).update(upd);
+  const upd={}; w.chapters.forEach(c=>{upd['settings/locked/'+c]=lock?true:null; upd['settings/lockSchedule/'+c]=null;});
+  try{ await save(upd,{act:'Week locks',text:w.label+(lock?' locked':' unlocked')+' for the whole class'});
     w.chapters.forEach(c=>{if(lock)lockedRaw[c]=true; else delete lockedRaw[c]; delete lockSched[c];});
     renderLocks(); st.textContent=w.label+(lock?' locked.':' unlocked.');
   }catch(e){ st.textContent='Could not save: '+e.message; btn.disabled=false; }
@@ -1002,16 +1059,16 @@ async function saveSchedule(){
   const open=new Date(o).getTime(), close=new Date(c).getTime();
   if(!(close>open)){st.textContent='"Lock again at" must be after "Unlock at".';return;}
   if(close<=Date.now()){st.textContent='That window has already ended.';return;}
-  const upd={}; w.chapters.forEach(ch=>{upd['lockSchedule/'+ch]={open,close};});
-  try{ await db.ref(`${APP_KEY}/settings`).update(upd);
+  const upd={}; w.chapters.forEach(ch=>{upd['settings/lockSchedule/'+ch]={open,close};});
+  try{ await save(upd,{act:'Week locks',text:`${w.label}: timer set, open ${new Date(open).toLocaleString()} to ${new Date(close).toLocaleString()}`});
     w.chapters.forEach(ch=>lockSched[ch]={open,close});
     renderLocks(); st.textContent=w.label+' will unlock '+new Date(open).toLocaleString()+' and lock again '+new Date(close).toLocaleString()+'.';
   }catch(e){ st.textContent='Could not save: '+e.message; }
 }
 async function clearSchedule(n){
   const st=document.getElementById('lockStatus'), w=WEEK_MAP.find(x=>x.n===n);
-  const upd={}; w.chapters.forEach(ch=>{upd['lockSchedule/'+ch]=null;});
-  try{ await db.ref(`${APP_KEY}/settings`).update(upd);
+  const upd={}; w.chapters.forEach(ch=>{upd['settings/lockSchedule/'+ch]=null;});
+  try{ await save(upd,{act:'Week locks',text:w.label+': timer removed'});
     w.chapters.forEach(ch=>delete lockSched[ch]);
     renderLocks(); st.textContent='Timer removed for '+w.label+'. It now follows the manual lock.';
   }catch(e){ st.textContent='Could not save: '+e.message; }
@@ -1024,7 +1081,7 @@ const TL_CHAPTERS=[...new Set(WEEK_MAP.flatMap(w=>w.chapters))];
 function chWeeks(ch){return WEEK_MAP.filter(w=>w.chapters.includes(ch));}
 function tlLocalVal(ms){if(!ms)return'';const d=new Date(ms-new Date(ms).getTimezoneOffset()*60000);return d.toISOString().slice(0,16);}
 async function loadTaskLocks(){
-  try{ taskLocks=(await db.ref(`${APP_KEY}/settings/taskLocks`).get()).val()||{}; tlLoaded=true; renderTaskLocks(); }
+  try{ taskLocks=(await db.ref(`${BASE}/settings/taskLocks`).get()).val()||{}; tlLoaded=true; renderTaskLocks(); }
   catch(e){ document.getElementById('taskLockTable').innerHTML='<tbody><tr><td class="muted">Could not load task locks: '+esc(e.message)+'</td></tr></tbody>'; }
 }
 function renderTaskLocks(){
@@ -1048,7 +1105,7 @@ function renderTaskLocks(){
 async function saveTaskLock(k,v,msg){
   const st=document.getElementById('taskLockStatus');
   const clean=(v.closed||v.due)?v:null;
-  try{ await db.ref(`${APP_KEY}/settings/taskLocks/${k}`).set(clean);
+  try{ await save({['settings/taskLocks/'+k]:clean},{act:'Tasks and deadlines',text:msg});
     if(clean)taskLocks[k]=clean; else delete taskLocks[k];
     renderTaskLocks(); st.className='cmp-status good'; st.textContent=msg;
   }catch(e){ st.className='cmp-status bad'; st.textContent='Could not save: '+e.message; }
@@ -1065,13 +1122,15 @@ function setTaskDue(k,inp){
 }
 
 /* ===== Pages: #dashboard, #controls, #editor ===== */
-const PAGES={dashboard:'Student Usage Dashboard',reports:'Reports',attendance:'Attendance',ta:'Course TA',controls:'Controls',editor:'Editor'};
+const PAGES={dashboard:'Student Usage Dashboard',reports:'Reports',attendance:'Attendance',ta:'Course TA',controls:'Controls',editor:'Editor',classes:'Classes',staff:'Assistants'};
 function showPage(focus){
-  const p=PAGES[location.hash.slice(1)]?location.hash.slice(1):'dashboard';
+  if(!role)return;
+  let p=PAGES[location.hash.slice(1)]?location.hash.slice(1):'dashboard'; if(ADMIN_PAGES.includes(p)&&role!=='admin')p='dashboard';
   Object.keys(PAGES).forEach(k=>{gid('page-'+k).hidden=k!==p;});
   document.querySelectorAll('.page-nav a').forEach(a=>{if(a.dataset.page===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.title='IED Book — '+PAGES[p];
   if(p==='ta')window.CTA?.show();
+  if(p==='classes')renderClasses();
   if(focus){const t=document.querySelector('#page-'+p+' .page-title');if(t)t.focus();window.scrollTo(0,0);}
 }
 window.addEventListener('hashchange',()=>showPage(true));
@@ -1116,9 +1175,9 @@ const edWeeks=()=>WEEK_MAP.filter(w=>edWeekItems(w).length);
 const edWeekV=()=>WEEK_MAP.find(w=>w.n===+gid('edWeek').value);
 async function loadContent(){
   try{
-    contentEdits=(await db.ref(`${APP_KEY}/settings/content`).get()).val()||{};
+    const saved0=(await db.ref(`${BASE}/settings`).get()).val()||{}; contentEdits=saved0.content||{};
     await edLoadLessons();
-    applyContentOverrides(contentEdits);
+    applyContentOverrides(classClosed(CLASS)&&saved0.frozen||contentEdits);
     edLoaded=true; renderAnalytics();
     edFillWeeks();
     let saved=null; try{saved=localStorage.getItem(ED_WEEK_STORE);}catch(e){}
@@ -1333,9 +1392,9 @@ function edStrip(P){ // only the fields of the chosen type go to the database
 }
 async function edStore(pis,vals,msg){ // one atomic write for every panel in pis
   gid('edSave').disabled=true;
-  const upd={}; pis.forEach(pi=>{const P=edPanels[pi]; upd[P.sec+'/'+P.key]=vals[pi];});
+  const upd={}; pis.forEach(pi=>{const P=edPanels[pi]; upd['settings/content/'+P.sec+'/'+P.key]=vals[pi];});
   try{
-    await db.ref(`${APP_KEY}/settings/content`).update(upd);
+    await save(upd,{act:'Content',text:'Content edited'});
     pis.forEach(pi=>{const P=edPanels[pi],v=vals[pi];
       contentEdits[P.sec]=contentEdits[P.sec]||{};
       if(v)contentEdits[P.sec][P.key]=v; else delete contentEdits[P.sec][P.key];
@@ -1413,28 +1472,29 @@ function setItems(wk,s){
 /* ===== Accounts: new sign-ups wait for approval =====
    iedbook/approved/$uid = true · iedbook/denied/$uid = true · iedbook/requests/$uid = {name,studentId,email,ts}
    iedbook/settings/approvalOn = true once existing students have been approved. */
-let access={approved:{},denied:{},requests:{}},accLoaded=false,reqRef=null;
+let access={approved:{},denied:{},requests:{},links:{}},accLoaded=false,reqRef=null;
 function accMsg(t,c){const s=gid('accessStatus');s.textContent=t;s.className='cmp-status'+(c?' '+c:'');}
 async function loadAccess(){
   try{
-    const [a,d,on]=await Promise.all(['approved','denied','settings/approvalOn'].map(p=>db.ref(`${APP_KEY}/${p}`).get().then(s=>s.val())));
-    access.approved=a||{}; access.denied=d||{};
-    if(on!==true){ // first run: approve everyone who already uses the book, then switch approvals on
+    const [a,d,on,lk]=await Promise.all(['approved','denied','settings/approvalOn','links'].map(p=>db.ref(`${BASE}/${p}`).get().then(s=>s.val())));
+    access.approved=a||{}; access.denied=d||{}; access.links=lk||{};
+    rows.forEach(x=>{if(access.links[x.uid])x.studentId=access.links[x.uid];}); render();
+    if(on!==true&&CLASS==='main'&&role==='admin'){ // first run: approve everyone who already uses the book, then switch approvals on
       const upd={'settings/approvalOn':true}, keep=rows.filter(x=>!access.denied[x.uid]);
       keep.forEach(x=>upd['approved/'+x.uid]=true);
-      await db.ref(APP_KEY).update(upd);
+      await save(upd);
       keep.forEach(x=>access.approved[x.uid]=true);
       accMsg(`Approvals are now on. ${keep.length} existing student${keep.length===1?' was':'s were'} approved automatically.`,'good');
     }
     accLoaded=true;
     if(reqRef)reqRef.off();
-    reqRef=db.ref(`${APP_KEY}/requests`);
+    reqRef=db.ref(`${BASE}/requests`);
     reqRef.on('value',s=>{access.requests=s.val()||{};renderAccess();window.CTA?.refresh();},e=>accMsg('Could not load requests: '+e.message,'bad'));
   }catch(e){ gid('accessList').innerHTML='<p class="muted">Could not load account approvals: '+esc(e.message)+'</p>'; }
 }
 function accInfo(u){
   const r=rows.find(x=>x.uid===u), q=access.requests[u]||{};
-  return {name:(r&&r.name)||q.name||'(unknown)',studentId:(r&&r.studentId)||q.studentId||'—',email:(r&&r.email!=='—'&&r.email)||q.email||''};
+  return {name:(r&&r.name)||q.name||'(unknown)',studentId:access.links[u]||(r&&r.studentId)||q.studentId||'—',email:(r&&r.email!=='—'&&r.email)||q.email||''};
 }
 function accDup(uid,q){ // other accounts that share this student ID or email
   const norm=s=>String(s||'').trim().toLowerCase(), same=x=>(q.studentId&&norm(x.studentId)===norm(q.studentId))||(q.email&&norm(x.email)===norm(q.email));
@@ -1442,6 +1502,7 @@ function accDup(uid,q){ // other accounts that share this student ID or email
   Object.entries(access.requests).forEach(([u,x])=>{ if(u!==uid&&x&&!rows.some(r=>r.uid===u)&&same(x))hits.push((x.name||'?')+' (ID '+(x.studentId||'—')+')'+(access.denied[u]?' — blocked':' — another request')); });
   return hits;
 }
+const onList=sid=>(window.CTA?CTA.list():[]).find(x=>x.id===normId(sid)); // the class list uploaded in Course TA
 function renderAccess(){
   if(!accLoaded)return;
   const pend=Object.entries(access.requests).filter(([u,x])=>x&&!access.approved[u]&&!access.denied[u]).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0));
@@ -1449,19 +1510,38 @@ function renderAccess(){
   const b=gid('accBadge'), nav=document.querySelector('.page-nav a[data-page="controls"]');
   b.textContent=pend.length; b.hidden=!pend.length;
   if(pend.length)nav.setAttribute('aria-label',`Controls, ${pend.length} account${pend.length===1?'':'s'} waiting for approval`); else nav.removeAttribute('aria-label');
+  const easy=pend.filter(([u,q])=>onList(q.studentId)&&!accDup(u,q).length), L=window.CTA?CTA.list():[], have=new Set(rows.map(x=>normId(x.studentId)).concat(Object.values(access.requests).map(x=>normId(x&&x.studentId)))), none=L.filter(x=>x.status!=='W'&&!have.has(x.id));
   gid('accessList').innerHTML=
+    `<p class="muted" style="margin:0 0 10px">${L.length?`The class list has ${L.length} student${L.length===1?'':'s'}.`:'There is no class list yet.'} <a href="#ta" onclick="CTA.openTab('setup')">${L.length?'See or update the class list':'Upload the class list from Excel'}</a></p>`+
+    (easy.length?`<p><button type="button" class="btn btn-primary" style="min-height:44px" onclick="accAll(this)">Approve all ${easy.length} on the class list</button></p>`:'')+
     `<h3>Waiting for approval (${pend.length})</h3>`+(pend.length?'<ul class="acc-list">'+pend.map(([u,q])=>{const d=accDup(u,q);
-      return `<li><div class="acc-who"><b dir="auto">${esc(q.name)}</b> · ID ${esc(q.studentId)} · ${esc(q.email||'no email')} <span class="muted">· asked ${fmtDate(q.ts)}</span>${d.length?`<div class="acc-dup">⚠ Same student ID or email as: ${d.map(esc).join('; ')}</div>`:''}</div>
+      return `<li><div class="acc-who"><b dir="auto">${esc(q.name)}</b> · ID ${esc(q.studentId)} · ${esc(q.email||'no email')} <span class="muted">· asked ${fmtDate(q.ts)}</span>${L.length?(onList(q.studentId)?` <span class="cls-tag">On the class list: <bdi>${esc(onList(q.studentId).name)}</bdi></span>`:' <span class="cls-tag off">ID not on the class list</span>'):''}${d.length?`<div class="acc-dup">⚠ Same student ID or email as: ${d.map(esc).join('; ')}</div>`:''}</div>
         <div class="acc-btns"><button type="button" class="btn btn-primary" onclick="accSet('${u}',true)">Approve</button><button type="button" class="btn btn-ghost" onclick="accSet('${u}',false)">Reject</button></div></li>`;}).join('')+'</ul>':'<p class="muted">No new accounts waiting.</p>')+
     `<h3>Blocked accounts (${den.length})</h3>`+(den.length?'<ul class="acc-list">'+den.map(u=>{const i=accInfo(u);
-      return `<li><div class="acc-who"><b dir="auto">${esc(i.name)}</b> · ID ${esc(i.studentId)}${i.email?' · '+esc(i.email):''}</div><div class="acc-btns"><button type="button" class="btn btn-ghost" onclick="accSet('${u}',true)">Approve instead</button></div></li>`;}).join('')+'</ul>':'<p class="muted">No blocked accounts.</p>');
+      return `<li><div class="acc-who"><b dir="auto">${esc(i.name)}</b> · ID ${esc(i.studentId)}${i.email?' · '+esc(i.email):''}</div><div class="acc-btns"><button type="button" class="btn btn-ghost" onclick="accSet('${u}',true)">Approve instead</button></div></li>`;}).join('')+'</ul>':'<p class="muted">No blocked accounts.</p>')+
+    (none.length?`<details><summary style="cursor:pointer;font-weight:700;min-height:44px">On the class list without a book account (${none.length})</summary><ul>${none.map(x=>`<li><bdi>${esc(x.name)}</bdi> · ${esc(x.id)}</li>`).join('')}</ul></details>`:'');
+}
+/* Approving someone on the class list also ties the account to that official ID, and uses the official name for a new account */
+function accUpd(uid,ok){
+  const upd={['approved/'+uid]:ok?true:null,['denied/'+uid]:ok?null:true}, q=access.requests[uid], m=ok&&onList(accInfo(uid).studentId);
+  if(m){ upd['links/'+uid]=m.id; if(q&&!rows.some(x=>x.uid===uid))upd[`requests/${uid}/name`]=m.name; }
+  return upd;
+}
+function accDone(uid,ok){ if(ok){access.approved[uid]=true;delete access.denied[uid];const m=onList(accInfo(uid).studentId);if(m)access.links[uid]=m.id;}else{access.denied[uid]=true;delete access.approved[uid];} }
+async function accAll(btn){
+  const L=Object.entries(access.requests).filter(([u,q])=>q&&!access.approved[u]&&!access.denied[u]&&onList(q.studentId)&&!accDup(u,q).length); if(!L.length)return;
+  if(!confirm(`Approve ${L.length} account${L.length===1?'':'s'}?\n\n${L.map(([,q])=>`${q.name} · ${q.studentId} · ${q.email||'no email'}  =  ${onList(q.studentId).name}`).join('\n')}`))return;
+  btn.disabled=true;
+  try{ await save(Object.assign({},...L.map(([u])=>accUpd(u,true))),{act:'Student access',text:`Approved ${L.length}: `+L.map(([,q])=>`${onList(q.studentId).name} (${q.studentId})`).join(', ')});
+    L.forEach(([u])=>accDone(u,true)); renderAccess(); renderAttendance(); accMsg(`${L.length} approved.`,'good');
+  }catch(e){ btn.disabled=false; accMsg('Could not save: '+e.message,'bad'); }
 }
 async function accSet(uid,ok){
   const name=accInfo(uid).name;
   if(!ok&&!confirm(`Reject ${name}? This account will not be able to use the book.`))return;
   try{
-    await db.ref(APP_KEY).update({['approved/'+uid]:ok?true:null,['denied/'+uid]:ok?null:true});
-    if(ok){access.approved[uid]=true;delete access.denied[uid];}else{access.denied[uid]=true;delete access.approved[uid];}
+    await save(accUpd(uid,ok),{act:'Student access',text:`${ok?'Approved':'Blocked'} ${name} (${accInfo(uid).studentId})`});
+    accDone(uid,ok);
     renderAccess(); renderAttendance(); accMsg(name+(ok?' approved — they can use the book now.':' rejected.'),'good');
   }catch(e){ accMsg('Could not save: '+e.message,'bad'); }
 }
@@ -1477,7 +1557,7 @@ const roster=()=>rows.filter(r=>!access.denied[r.uid]).sort((a,b)=>a.name.locale
 function attMsg(t,c){const s=gid('atStatus');s.textContent=t;s.className='cmp-status'+(c?' '+c:'');}
 async function loadAttendance(){
   try{
-    const [a,l]=await Promise.all(['attendance','studentLocks'].map(p=>db.ref(`${APP_KEY}/${p}`).get().then(s=>s.val())));
+    const [a,l]=await Promise.all(['attendance','studentLocks'].map(p=>db.ref(`${BASE}/${p}`).get().then(s=>s.val())));
     attendance=a||{}; studentLocks=l||{}; attLoaded=true;
     const sel=gid('atWeek'); sel.innerHTML=ATT_WEEKS.map(w=>`<option value="${w.n}">${esc(w.label)}</option>`).join('');
     let s=null; try{s=localStorage.getItem('iedbook.attWeek');}catch(e){}
@@ -1506,7 +1586,7 @@ function renderAttendance(){
 async function attSet(n,uid,k,cb){
   const v=cb.checked; cb.disabled=true;
   try{
-    await db.ref(`${APP_KEY}/attendance/w${n}/${uid}/${k}`).set(v||null);
+    await save({[`attendance/w${n}/${uid}/${k}`]:v||null},{act:'Attendance',text:`Week ${n} ${k==='lec'?'lecture':'section'} · ${accInfo(uid).name}: ${v?'absent → present':'present → absent'}`});
     const W=attendance['w'+n]=attendance['w'+n]||{}, s=W[uid]=W[uid]||{};
     if(v)s[k]=true; else delete s[k];
     attMsg(''); attCounts(); renderAbsenceSheet(); renderReport();
@@ -1514,8 +1594,8 @@ async function attSet(n,uid,k,cb){
   cb.disabled=false;
 }
 async function stuLockSet(list,w,lock){ // list: students; one atomic write
-  const upd={}; list.forEach(r=>w.chapters.forEach(c=>upd[`${r.uid}/${c}`]=lock?true:null));
-  await db.ref(`${APP_KEY}/studentLocks`).update(upd);
+  const upd={}; list.forEach(r=>w.chapters.forEach(c=>upd[`studentLocks/${r.uid}/${c}`]=lock?true:null));
+  await save(upd,{act:'Student locks',text:`${w.label} work ${lock?'closed':'reopened'} for ${list.map(r=>r.name).join(', ')}`});
   list.forEach(r=>{const m=studentLocks[r.uid]=studentLocks[r.uid]||{}; w.chapters.forEach(c=>{if(lock)m[c]=true; else delete m[c];});});
 }
 async function stuLockToggle(uid,n){
@@ -1643,13 +1723,14 @@ function wlShow(uid,id,inp){
 
 /* ===== Delete a student (removes ALL their records from the book) ===== */
 async function deleteStudent(uid,btn){
+  if(role!=='admin')return;
   const r=rows.find(x=>x.uid===uid);
   const label=r?`${r.name} (ID: ${r.studentId})`:'this student';
   if(!confirm(`Permanently delete ${label}?\n\nThis removes ALL of their records — answers, chat logs, activity, and progress — from the book. This cannot be undone.\n\nThe account is also blocked from signing back in (you can approve it again under Controls → Account approvals).`))return;
   if(btn){btn.disabled=true;btn.textContent='Deleting…';}
   try{
-    await db.ref(`${APP_KEY}/users/${uid}`).remove();
-    await db.ref(APP_KEY).update({['approved/'+uid]:null,['denied/'+uid]:true,['requests/'+uid]:{name:r?r.name:'(deleted student)',studentId:r?String(r.studentId):'—',email:r&&r.email!=='—'?r.email:'',ts:Date.now()}});
+    await save({['users/'+uid]:null});
+    await save({['links/'+uid]:null,['approved/'+uid]:null,['denied/'+uid]:true,['requests/'+uid]:{name:r?r.name:'(deleted student)',studentId:r?String(r.studentId):'—',email:r&&r.email!=='—'?r.email:'',ts:Date.now()}});
     access.denied[uid]=true; delete access.approved[uid]; access.requests[uid]={name:r?r.name:'(deleted student)',studentId:r?String(r.studentId):'—'};
     renderAccess();
     rows=rows.filter(x=>x.uid!==uid);
@@ -1733,7 +1814,7 @@ function exportExcel(){
     XLSX.utils.book_append_sheet(wb,ws,title);
   });
   const stamp=new Date().toISOString().slice(0,10);
-  XLSX.writeFile(wb,`EAR3301_book_usage_${stamp}.xlsx`);
+  XLSX.writeFile(wb,`${courseCode()}_${className(CLASS).replace(/[^\p{L}\p{N}-]+/gu,'_')}_book_usage_${stamp}.xlsx`);
 }
 
 /* table header sort */
@@ -1747,7 +1828,7 @@ function emailTxt(e){if(!e||e.status==='off'||e.requested===false)return 'No ema
   if(e.status==='failed')return 'Email failed'+(e.error?' ('+e.error+')':'');return 'Email pending';}
 async function loadMessages(){
   try{
-    const [m,i]=await Promise.all([db.ref(`${APP_KEY}/messages`).get(),db.ref(`${APP_KEY}/inbox`).get()]);
+    const [m,i]=await Promise.all([db.ref(`${BASE}/messages`).get(),db.ref(`${BASE}/inbox`).get()]);
     sentMsgs=[];m.forEach(ch=>{const v=ch.val();if(v)sentMsgs.push({id:ch.key,...v});});
     sentMsgs.sort((a,b)=>(b.sentAt||0)-(a.sentAt||0));inboxAll=i.val()||{};
     renderMsgs();
@@ -1762,7 +1843,7 @@ function renderMsgs(){
     const rd=rec.filter(u=>inboxAll[u]&&inboxAll[u][m.id]&&inboxAll[u][m.id].readAt).length;
     const aud=m.audience==='all'?'All students':`${rec.length} selected`;
     const chips=rec.map(u=>{const r=!!(inboxAll[u]&&inboxAll[u][m.id]&&inboxAll[u][m.id].readAt);return `<li class="${r?'rd':''}"><bdi>${esc(nm[u]||u)}</bdi> · ${r?'read':'unread'}</li>`;}).join('');
-    return `<details class="msg-item"><summary><b dir="auto">${esc(m.subject)}</b><span class="mi-meta">${fmtDate(m.sentAt)}</span><span class="mi-meta">${aud}</span><span class="mi-meta">${rd} / ${rec.length} read</span><span class="mi-meta">${esc(emailTxt(m.email))}</span></summary>
+    return `<details class="msg-item"><summary><b dir="auto">${esc(m.subject)}</b><span class="mi-meta">${fmtDate(m.sentAt)}</span>${m.fromUid&&m.fromUid!==me.uid?`<span class="mi-meta">from <bdi>${esc(m.fromName||'')}</bdi></span>`:''}<span class="mi-meta">${aud}</span><span class="mi-meta">${rd} / ${rec.length} read</span><span class="mi-meta">${esc(emailTxt(m.email))}</span></summary>
       <div class="mi-body"><p dir="auto">${esc(m.body)}</p><ul aria-label="Recipients">${chips}</ul></div></details>`;
   }).join('');
 }
@@ -1809,13 +1890,14 @@ async function sendMsg(){
   if(!confirm(`Send "${subject}" to ${uids.length} student${uids.length===1?'':'s'}?`))return;
   cmpBusy=true;gid('cmpSend').disabled=true;gid('cmpCancel').disabled=true;cmpMsg('Sending…');
   const wantEmail=gid('cmpEmail').checked;
-  const id=db.ref().push().key,now=Date.now(),fromName=me.displayName||'Your instructor',recipients={};
+  const id=db.ref().push().key,now=Date.now(),fromName=(role==='staff'&&(staffList[me.uid]||{}).name)||me.displayName||'Your instructor',recipients={};
   uids.forEach(u=>recipients[u]=true);
   const up={};
   up[`messages/${id}`]={subject,body,sentAt:now,fromUid:me.uid,fromName,audience:all?'all':'selected',recipients,email:wantEmail?{requested:true,status:'draft'}:{requested:false,status:'off'}};
   uids.forEach(u=>up[`inbox/${u}/${id}`]={subject,body,sentAt:now,fromName});
   try{
-    await db.ref(APP_KEY).update(up);
+    const nmOf={};rows.forEach(r=>nmOf[r.uid]=r.name);
+    await save(up,{act:'Messages',text:`Sent “${subject}” to ${uids.length} student${uids.length===1?'':'s'}: ${uids.map(u=>nmOf[u]||u).join(', ')}\n${body}`.slice(0,5900)});
   }catch(e){
     cmpBusy=false;gid('cmpSend').disabled=false;gid('cmpCancel').disabled=false;
     return cmpMsg('Could not send: '+e.message,'bad');
@@ -1827,8 +1909,8 @@ async function sendMsg(){
     const emails=[],bcc=[];let skipped=0;
     uids.forEach(u=>{const m=String((byUid[u]||{}).email||'').trim();if(ok.test(m)){if(!emails.includes(m)){emails.push(m);const nm=String((byUid[u]||{}).name||'').replace(/["<>,;\\\r\n]/g,' ').replace(/\s+/g,' ').trim();bcc.push(nm&&nm!=='(no name)'?`"${nm}" <${m}>`:m);}}else skipped++;});
     if(emails.length){
-      const bodyText=`You have a new message from your instructor in the EAR3301 book.\n\nSubject: ${subject}\n\nSign in to read it: https://gomaaarchitect-coder.github.io/Env-book/#messages`;
-      const href=`https://mail.google.com/mail/?authuser=${encodeURIComponent(me.email||'')}&view=cm&fs=1&bcc=${encodeURIComponent(bcc.join(','))}&su=${encodeURIComponent('New message in your EAR3301 book: '+subject)}&body=${encodeURIComponent(bodyText)}`;
+      const bodyText=`You have a new message from your instructor in the ${courseCode()} book.\n\nSubject: ${subject}\n\nSign in to read it: ${bookUrl(CLASS)}#messages`;
+      const href=`https://mail.google.com/mail/?authuser=${encodeURIComponent(me.email||'')}&view=cm&fs=1&bcc=${encodeURIComponent(bcc.join(','))}&su=${encodeURIComponent(`New message in your ${courseCode()} book: `+subject)}&body=${encodeURIComponent(bodyText)}`;
       const n=emails.length;
       gid('cmpDraft').innerHTML=`<a class="btn btn-primary" id="cmpDraftLink" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:none" href="${esc(href)}" target="_blank" rel="noopener">✉ Open Gmail draft (${n} student${n===1?'':'s'})</a><p class="cmp-hint">Emails go out only when you press Send in Gmail.${skipped?` (${skipped} without an email ${skipped===1?'was':'were'} skipped)`:''}</p>`;
       link=gid('cmpDraftLink');
@@ -1851,12 +1933,16 @@ document.addEventListener('keydown',e=>{
   }
 });
 
+</script>
+<script src="course-classes.js?v=20261222"></script>
+<script>
 /* ===== Boot ===== */
 if(FIREBASE_READY){
   firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.database();
 auth.onAuthStateChanged(u=>{
     if(u){me=u;document.getElementById('login').hidden=true;document.getElementById('app').hidden=false;
-      document.getElementById('who').textContent=u.email||u.displayName||'Instructor';load();}
+      document.getElementById('who').textContent=u.email||u.displayName||'Instructor';openDashboard();}
+    else if(role){location.reload();} // start clean for the next account
     else{document.getElementById('login').hidden=false;document.getElementById('app').hidden=true;}
   });
 }else{

@@ -25,7 +25,7 @@
 #page-ta table.g{border-collapse:separate;border-spacing:0;width:100%;font-size:.86rem}
 #page-ta th{cursor:default;user-select:auto;text-transform:none;letter-spacing:0;white-space:normal;position:static;font-family:inherit}
 #page-ta tbody tr{cursor:default}#page-ta tbody tr:hover{background:none}
-#page-ta .g th,#page-ta .g td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle;white-space:normal}
+#page-ta .g th,#page-ta .g td,#taDlg .g th,#taDlg .g td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle;white-space:normal}
 #page-ta .g thead th{background:#F4F8F5;position:sticky;top:0;z-index:2;font-size:.78rem;vertical-align:top}
 #page-ta .g .nm{position:sticky;inset-inline-start:0;background:#fff;text-align:start;z-index:1;min-width:190px;border-inline-end:1px solid var(--line);font-weight:600;font-size:.86rem}
 #page-ta .g thead .nm{z-index:3;background:#F4F8F5}
@@ -81,3 +81,6 @@
  #page-ta thead{display:table-header-group}#page-ta tr{break-inside:avoid}
 }
 @media(max-width:760px){#page-ta .g .nm{min-width:128px;max-width:140px}#page-ta .rules{grid-template-columns:1fr}}
+/* class list check, shown in the dialog */
+#taDlg .tag{display:inline-block;border-radius:99px;padding:1px 8px;font-size:.76rem;font-weight:700;background:#EEF2F6;color:#334155}#taDlg .tag.ok{background:var(--good-bg);color:#0B6348}#taDlg .tag.w{background:var(--warn-bg);color:var(--warn)}
+#taDlg table.g th{position:static;cursor:default;text-transform:none;letter-spacing:0;text-align:start}#taDlg table.g td{text-align:start}#taDlg table.g tr{cursor:default}

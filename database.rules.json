@@ -1,27 +1,66 @@
 {
   "rules": {
     "iedbook": {
-      ".read": "root.child('iedbook/admins').child(auth.uid).exists()",
+      ".read": "root.child('iedbook').child('admins').child(auth.uid).exists()",
       "admins": {
         ".read": "auth != null"
       },
-      "users": {
+      "classList": {
+        ".read": "auth != null",
+        ".write": "root.child('iedbook').child('admins').child(auth.uid).exists()"
+      },
+      "staff": {
+        ".write": "root.child('iedbook').child('admins').child(auth.uid).exists()",
         "$uid": {
-          ".read": "$uid === auth.uid || root.child('iedbook/admins').child(auth.uid).exists()",
-          ".write": "($uid === auth.uid && !root.child('iedbook/denied').child($uid).exists() && (root.child('iedbook/approved').child($uid).exists() || root.child('iedbook/settings/approvalOn').val() !== true)) || root.child('iedbook/admins').child(auth.uid).exists()",
+          ".read": "$uid === auth.uid"
+        }
+      },
+      "staffRequests": {
+        ".write": "root.child('iedbook').child('admins').child(auth.uid).exists()",
+        "$uid": {
+          ".read": "$uid === auth.uid",
+          ".write": "$uid === auth.uid && !root.child('iedbook').child('staff').child(auth.uid).exists()",
+          ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 200 && newData.child('email').isString() && newData.child('email').val().length <= 200"
+        }
+      },
+      "staffLast": {
+        "$uid": {
+          ".write": "$uid === auth.uid && root.child('iedbook').child('staff').child(auth.uid).exists()",
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        }
+      },
+      "log": {
+        "$cid": {
+          "$logId": {
+            ".write": "!data.exists() && newData.exists() && root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true",
+            ".validate": "newData.child('uid').val() === auth.uid && newData.child('ts').val() === now && newData.child('act').isString() && newData.child('act').val().length <= 60 && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 6000"
+          }
+        }
+      },
+      "users": {
+        ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true",
+        "$uid": {
+          ".read": "$uid === auth.uid",
+          ".write": "($uid === auth.uid && !root.child('iedbook').child('denied').child($uid).exists() && (root.child('iedbook').child('approved').child($uid).exists() || root.child('iedbook').child('settings/approvalOn').val() !== true) && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed') || (root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed')",
           "data": {
             ".validate": "(!data.child('starter/w2').exists() || newData.child('starter/w2').exists()) && (!data.child('starter/w3').exists() || newData.child('starter/w3').exists()) && (!data.child('starter/w4').exists() || newData.child('starter/w4').exists()) && (!data.child('starter/w5').exists() || newData.child('starter/w5').exists()) && (!data.child('starter/w6').exists() || newData.child('starter/w6').exists()) && (!data.child('starter/w7').exists() || newData.child('starter/w7').exists()) && (!data.child('starter/w8').exists() || newData.child('starter/w8').exists()) && (!data.child('starter/w9').exists() || newData.child('starter/w9').exists()) && (!data.child('starter/w10').exists() || newData.child('starter/w10').exists()) && (!data.child('starter/w11').exists() || newData.child('starter/w11').exists()) && (!data.child('starter/w12').exists() || newData.child('starter/w12').exists()) && (!data.child('starter/w13').exists() || newData.child('starter/w13').exists()) && (!data.child('exit/ch1').exists() || newData.child('exit/ch1').exists()) && (!data.child('exit/ch2').exists() || newData.child('exit/ch2').exists()) && (!data.child('exit/ch3').exists() || newData.child('exit/ch3').exists()) && (!data.child('exit/ch4').exists() || newData.child('exit/ch4').exists()) && (!data.child('exit/ch5').exists() || newData.child('exit/ch5').exists()) && (!data.child('exit/ch6').exists() || newData.child('exit/ch6').exists()) && (!data.child('exit/ch7').exists() || newData.child('exit/ch7').exists()) && (!data.child('exit/ch8').exists() || newData.child('exit/ch8').exists()) && (!data.child('exit/ch9').exists() || newData.child('exit/ch9').exists()) && (!data.child('exit/ch10').exists() || newData.child('exit/ch10').exists()) && (!data.child('exit/ch11').exists() || newData.child('exit/ch11').exists())"
           }
         }
       },
       "messages": {
-        ".write": "root.child('iedbook/admins').child(auth.uid).exists()"
+        ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true",
+        ".write": "root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed'",
+        "$msgId": {
+          ".write": "!data.exists() && root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed' && newData.parent().parent().child('staffLast').child(auth.uid).isString() && newData.parent().parent().child('log').child('main').child(newData.parent().parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().parent().child('log').child('main').child(newData.parent().parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid"
+        }
       },
       "inbox": {
+        ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true",
         "$uid": {
-          ".read": "$uid === auth.uid || root.child('iedbook/admins').child(auth.uid).exists()",
-          ".write": "root.child('iedbook/admins').child(auth.uid).exists()",
+          ".read": "$uid === auth.uid",
+          ".write": "root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed'",
           "$msgId": {
+            ".write": "!data.exists() && newData.exists() && root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed' && newData.parent().parent().parent().child('staffLast').child(auth.uid).isString() && newData.parent().parent().parent().child('log').child('main').child(newData.parent().parent().parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().parent().parent().child('log').child('main').child(newData.parent().parent().parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid",
             "readAt": {
               ".write": "$uid === auth.uid && data.parent().exists()",
               ".validate": "newData.isNumber()"
@@ -31,33 +70,154 @@
       },
       "settings": {
         ".read": "auth != null",
-        ".write": "root.child('iedbook/admins').child(auth.uid).exists()"
+        ".write": "root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed'",
+        "locked": {
+          ".write": "root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed' && newData.parent().parent().child('staffLast').child(auth.uid).isString() && newData.parent().parent().child('log').child('main').child(newData.parent().parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().parent().child('log').child('main').child(newData.parent().parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid"
+        },
+        "lockSchedule": {
+          ".write": "root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed' && newData.parent().parent().child('staffLast').child(auth.uid).isString() && newData.parent().parent().child('log').child('main').child(newData.parent().parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().parent().child('log').child('main').child(newData.parent().parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid"
+        },
+        "taskLocks": {
+          ".write": "root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed' && newData.parent().parent().child('staffLast').child(auth.uid).isString() && newData.parent().parent().child('log').child('main').child(newData.parent().parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().parent().child('log').child('main').child(newData.parent().parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid"
+        }
       },
       "approved": {
-        ".write": "root.child('iedbook/admins').child(auth.uid).exists()",
-        "$uid": { ".read": "$uid === auth.uid" }
+        ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true",
+        ".write": "(root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed') || (root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed' && newData.parent().child('staffLast').child(auth.uid).isString() && newData.parent().child('log').child('main').child(newData.parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().child('log').child('main').child(newData.parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid)",
+        "$uid": {
+          ".read": "$uid === auth.uid"
+        }
       },
       "denied": {
-        ".write": "root.child('iedbook/admins').child(auth.uid).exists()",
-        "$uid": { ".read": "$uid === auth.uid" }
+        ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true",
+        ".write": "(root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed') || (root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed' && newData.parent().child('staffLast').child(auth.uid).isString() && newData.parent().child('log').child('main').child(newData.parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().child('log').child('main').child(newData.parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid)",
+        "$uid": {
+          ".read": "$uid === auth.uid"
+        }
+      },
+      "links": {
+        ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true",
+        ".write": "(root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed') || (root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed' && newData.parent().child('staffLast').child(auth.uid).isString() && newData.parent().child('log').child('main').child(newData.parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().child('log').child('main').child(newData.parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid)",
+        "$uid": {
+          ".read": "$uid === auth.uid"
+        }
       },
       "requests": {
-        ".write": "root.child('iedbook/admins').child(auth.uid).exists()",
+        ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true",
+        ".write": "(root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed') || (root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed' && newData.parent().child('staffLast').child(auth.uid).isString() && newData.parent().child('log').child('main').child(newData.parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().child('log').child('main').child(newData.parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid)",
         "$uid": {
           ".read": "$uid === auth.uid",
-          ".write": "$uid === auth.uid && !root.child('iedbook/approved').child($uid).exists() && !root.child('iedbook/denied').child($uid).exists()",
+          ".write": "$uid === auth.uid && !root.child('iedbook').child('approved').child($uid).exists() && !root.child('iedbook').child('denied').child($uid).exists() && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed'",
           ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 200 && newData.child('studentId').isString() && newData.child('studentId').val().length <= 60"
         }
       },
       "studentLocks": {
-        ".write": "root.child('iedbook/admins').child(auth.uid).exists()",
-        "$uid": { ".read": "$uid === auth.uid" }
+        ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true",
+        ".write": "(root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed') || (root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed' && newData.parent().child('staffLast').child(auth.uid).isString() && newData.parent().child('log').child('main').child(newData.parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().child('log').child('main').child(newData.parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid)",
+        "$uid": {
+          ".read": "$uid === auth.uid"
+        }
       },
       "attendance": {
-        ".write": "root.child('iedbook/admins').child(auth.uid).exists()"
+        ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true",
+        ".write": "(root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed') || (root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed' && newData.parent().child('staffLast').child(auth.uid).isString() && newData.parent().child('log').child('main').child(newData.parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().child('log').child('main').child(newData.parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid)"
       },
       "courseTA": {
-        ".write": "root.child('iedbook/admins').child(auth.uid).exists()"
+        ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true",
+        ".write": "(root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed') || (root.child('iedbook').child('staff').child(auth.uid).child('classes').child('main').val() === true && root.child('iedbook').child('classList').child('main').child('status').val() !== 'closed' && newData.parent().child('staffLast').child(auth.uid).isString() && newData.parent().child('log').child('main').child(newData.parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().child('log').child('main').child(newData.parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid)"
+      },
+      "classes": {
+        "$cid": {
+          "users": {
+            ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true",
+            "$uid": {
+              ".read": "$uid === auth.uid",
+              ".write": "($uid === auth.uid && !root.child('iedbook').child('classes').child($cid).child('denied').child($uid).exists() && root.child('iedbook').child('classes').child($cid).child('approved').child($uid).exists() && root.child('iedbook').child('classList').child($cid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed') || (root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed')",
+              "data": {
+                ".validate": "(!data.child('starter/w2').exists() || newData.child('starter/w2').exists()) && (!data.child('starter/w3').exists() || newData.child('starter/w3').exists()) && (!data.child('starter/w4').exists() || newData.child('starter/w4').exists()) && (!data.child('starter/w5').exists() || newData.child('starter/w5').exists()) && (!data.child('starter/w6').exists() || newData.child('starter/w6').exists()) && (!data.child('starter/w7').exists() || newData.child('starter/w7').exists()) && (!data.child('starter/w8').exists() || newData.child('starter/w8').exists()) && (!data.child('starter/w9').exists() || newData.child('starter/w9').exists()) && (!data.child('starter/w10').exists() || newData.child('starter/w10').exists()) && (!data.child('starter/w11').exists() || newData.child('starter/w11').exists()) && (!data.child('starter/w12').exists() || newData.child('starter/w12').exists()) && (!data.child('starter/w13').exists() || newData.child('starter/w13').exists()) && (!data.child('exit/ch1').exists() || newData.child('exit/ch1').exists()) && (!data.child('exit/ch2').exists() || newData.child('exit/ch2').exists()) && (!data.child('exit/ch3').exists() || newData.child('exit/ch3').exists()) && (!data.child('exit/ch4').exists() || newData.child('exit/ch4').exists()) && (!data.child('exit/ch5').exists() || newData.child('exit/ch5').exists()) && (!data.child('exit/ch6').exists() || newData.child('exit/ch6').exists()) && (!data.child('exit/ch7').exists() || newData.child('exit/ch7').exists()) && (!data.child('exit/ch8').exists() || newData.child('exit/ch8').exists()) && (!data.child('exit/ch9').exists() || newData.child('exit/ch9').exists()) && (!data.child('exit/ch10').exists() || newData.child('exit/ch10').exists()) && (!data.child('exit/ch11').exists() || newData.child('exit/ch11').exists())"
+              }
+            }
+          },
+          "messages": {
+            ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true",
+            ".write": "root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed'",
+            "$msgId": {
+              ".write": "!data.exists() && root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true && root.child('iedbook').child('classList').child($cid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed' && newData.parent().parent().parent().parent().child('staffLast').child(auth.uid).isString() && newData.parent().parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid"
+            }
+          },
+          "inbox": {
+            ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true",
+            "$uid": {
+              ".read": "$uid === auth.uid",
+              ".write": "root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed'",
+              "$msgId": {
+                ".write": "!data.exists() && newData.exists() && root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true && root.child('iedbook').child('classList').child($cid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed' && newData.parent().parent().parent().parent().parent().child('staffLast').child(auth.uid).isString() && newData.parent().parent().parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().parent().parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().parent().parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().parent().parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid",
+                "readAt": {
+                  ".write": "$uid === auth.uid && data.parent().exists()",
+                  ".validate": "newData.isNumber()"
+                }
+              }
+            }
+          },
+          "settings": {
+            ".read": "auth != null",
+            ".write": "root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed'",
+            "locked": {
+              ".write": "root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true && root.child('iedbook').child('classList').child($cid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed' && newData.parent().parent().parent().parent().child('staffLast').child(auth.uid).isString() && newData.parent().parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid"
+            },
+            "lockSchedule": {
+              ".write": "root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true && root.child('iedbook').child('classList').child($cid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed' && newData.parent().parent().parent().parent().child('staffLast').child(auth.uid).isString() && newData.parent().parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid"
+            },
+            "taskLocks": {
+              ".write": "root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true && root.child('iedbook').child('classList').child($cid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed' && newData.parent().parent().parent().parent().child('staffLast').child(auth.uid).isString() && newData.parent().parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid"
+            }
+          },
+          "approved": {
+            ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true",
+            ".write": "(root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed') || (root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true && root.child('iedbook').child('classList').child($cid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed' && newData.parent().parent().parent().child('staffLast').child(auth.uid).isString() && newData.parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid)",
+            "$uid": {
+              ".read": "$uid === auth.uid"
+            }
+          },
+          "denied": {
+            ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true",
+            ".write": "(root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed') || (root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true && root.child('iedbook').child('classList').child($cid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed' && newData.parent().parent().parent().child('staffLast').child(auth.uid).isString() && newData.parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid)",
+            "$uid": {
+              ".read": "$uid === auth.uid"
+            }
+          },
+          "links": {
+            ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true",
+            ".write": "(root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed') || (root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true && root.child('iedbook').child('classList').child($cid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed' && newData.parent().parent().parent().child('staffLast').child(auth.uid).isString() && newData.parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid)",
+            "$uid": {
+              ".read": "$uid === auth.uid"
+            }
+          },
+          "requests": {
+            ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true",
+            ".write": "(root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed') || (root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true && root.child('iedbook').child('classList').child($cid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed' && newData.parent().parent().parent().child('staffLast').child(auth.uid).isString() && newData.parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid)",
+            "$uid": {
+              ".read": "$uid === auth.uid",
+              ".write": "$uid === auth.uid && !root.child('iedbook').child('classes').child($cid).child('approved').child($uid).exists() && !root.child('iedbook').child('classes').child($cid).child('denied').child($uid).exists() && root.child('iedbook').child('classList').child($cid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed'",
+              ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 200 && newData.child('studentId').isString() && newData.child('studentId').val().length <= 60"
+            }
+          },
+          "studentLocks": {
+            ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true",
+            ".write": "(root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed') || (root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true && root.child('iedbook').child('classList').child($cid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed' && newData.parent().parent().parent().child('staffLast').child(auth.uid).isString() && newData.parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid)",
+            "$uid": {
+              ".read": "$uid === auth.uid"
+            }
+          },
+          "attendance": {
+            ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true",
+            ".write": "(root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed') || (root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true && root.child('iedbook').child('classList').child($cid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed' && newData.parent().parent().parent().child('staffLast').child(auth.uid).isString() && newData.parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid)"
+          },
+          "courseTA": {
+            ".read": "root.child('iedbook').child('admins').child(auth.uid).exists() || root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true",
+            ".write": "(root.child('iedbook').child('admins').child(auth.uid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed') || (root.child('iedbook').child('staff').child(auth.uid).child('classes').child($cid).val() === true && root.child('iedbook').child('classList').child($cid).exists() && root.child('iedbook').child('classList').child($cid).child('status').val() !== 'closed' && newData.parent().parent().parent().child('staffLast').child(auth.uid).isString() && newData.parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().child('staffLast').child(auth.uid).val()).child('ts').val() === now && newData.parent().parent().parent().child('log').child($cid).child(newData.parent().parent().parent().child('staffLast').child(auth.uid).val()).child('uid').val() === auth.uid)"
+          }
+        }
       }
     }
   }

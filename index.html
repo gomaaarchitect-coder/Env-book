@@ -781,14 +781,14 @@ main button.sz-save:disabled,.btn-primary:disabled{opacity:.55}
 <a href="#main" class="skip">Skip to content</a>
 
 <!-- ===== Login gate ===== -->
-<div id="fullViewBanner" role="note" hidden style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;background:#14202B;color:#fff;font:600 13px/1.3 system-ui,sans-serif;padding:8px 14px;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.25)">Instructor view · all chapters and tasks unlocked · <a href="./" style="color:#86EFAC">student view</a></div>
+<div id="fullViewBanner" role="note" hidden style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;background:#14202B;color:#fff;font:600 13px/1.3 system-ui,sans-serif;padding:8px 14px;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.25)"><span id="fullViewText">Instructor view · all chapters and tasks unlocked · <a href="./" style="color:#86EFAC">student view</a></span></div>
 <div id="loginScreen" class="login-screen" role="dialog" aria-modal="true" aria-label="Sign in">
   <div class="login-card">
     <div class="login-mast">
       <div class="lm1">Arab Academy for Science, Technology and Maritime Transport</div>
       <div class="lm2">College of Engineering and Technology — Abu Qier Campus</div>
       <div class="lm2">Architectural Engineering and Environmental Design Department</div>
-      <div class="lm3">Introduction to Environmental Design — EAR3301 (and Equivalent Courses)</div>
+      <div class="lm3">Introduction to Environmental Design — <span data-course-code>EAR3301 (and Equivalent Courses)</span></div>
     </div>
     <h2>Sign in to your course book</h2>
     <p class="lp">Your reading progress and your written answers are saved to your account.</p>
@@ -825,6 +825,7 @@ main button.sz-save:disabled,.btn-primary:disabled{opacity:.55}
     <input id="pf-name" type="text" autocomplete="name" placeholder="Your full name">
     <label for="pf-id">Student ID</label>
     <input id="pf-id" type="text" placeholder="e.g. 21010123">
+    <div id="pf-class-box" hidden><label for="pf-class">Your class</label><select id="pf-class" style="width:100%;min-height:44px;border:1px solid #8B8A80;border-radius:2px;padding:0 10px;font:inherit;background:#fff;color:inherit"></select></div>
     <div class="login-actions"><button onclick="saveProfile()">Save &amp; continue</button></div>
   </div>
 </div>
@@ -836,7 +837,7 @@ main button.sz-save:disabled,.btn-primary:disabled{opacity:.55}
       <div class="l1">Arab Academy for Science, Technology and Maritime Transport</div>
       <div class="l2">College of Engineering and Technology — Abu Qier Campus</div>
       <div class="l3">Architectural Engineering and Environmental Design Department</div>
-      <div class="l4">Introduction to Environmental Design — EAR3301 (and Equivalent Courses)</div>
+      <div class="l4">Introduction to Environmental Design — <span data-course-code>EAR3301 (and Equivalent Courses)</span></div>
     </div>
   </div>
   <header class="topbar">
@@ -3069,7 +3070,7 @@ main button.sz-save:disabled,.btn-primary:disabled{opacity:.55}
     </div>
     <div class="stub-note">This is a course event, not a taught chapter. Full instructions are posted closer to the date.</div>
     <ul class="event-list">
-      <li>Final exam for EAR3301 (and equivalent courses).</li>
+      <li>Final exam for <span data-course-code>EAR3301 (and equivalent courses)</span>.</li>
       <li>The exam blueprint was published in Week 10 — use it to plan revision.</li>
     </ul>
   </div>
@@ -3120,7 +3121,7 @@ main button.sz-save:disabled,.btn-primary:disabled{opacity:.55}
   </form>
 </aside>
 
-<script src="course-content.js"></script>
+<script src="course-content.js?v=20261222"></script>
 <script>
 /* ============================================================
    Firebase config — PASTE YOUR PROJECT VALUES BELOW.
@@ -3612,18 +3613,43 @@ let appData=defaultData();
 const sessionLogged=new Set();
 
 /* ---------- Local cache ---------- */
-function cacheKey(){return APP_KEY+'_'+(currentUid||'local');}
-function saveLocal(){try{localStorage.setItem(cacheKey(),JSON.stringify(appData));}catch(e){}}
+/* ---------- Classes: each class has its own space in the database. The first class ("main") stays at iedbook/ itself; later classes live at iedbook/classes/$classId ---------- */
+let CLASS='main', BASE=APP_KEY, classList={}, myClasses=[], readOnly=false, isStaff=false;
+const MAIN_CLASS={name:'Fall 2026-2027 · Class B',status:'open',created:0};
+function setClass(c){ CLASS=c; BASE=c==='main'?APP_KEY:`${APP_KEY}/classes/${c}`; readOnly=isStaff||(classList[c]||{}).status==='closed'; }
+const classOpen=c=>(classList[c]||{}).status!=='closed';
+const newestFirst=(a,b)=>(classList[b].created||0)-(classList[a].created||0);
+function cacheKey(){return APP_KEY+'_'+(CLASS==='main'?'':CLASS+'_')+(currentUid||'local');}
+function saveLocal(){if(readOnly)return;try{localStorage.setItem(cacheKey(),JSON.stringify(appData));}catch(e){}}
 function loadLocal(){try{return JSON.parse(localStorage.getItem(cacheKey())||'null');}catch(e){return null;}}
 
 /* ---------- Cloud sync (skill patterns) ---------- */
 let saveTimer=null;
 function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveToCloud,800);}
-let cloudLoaded=false;   // never write the whole record until the cloud copy has actually been read
+let cloudLoaded=false;   // never write anything until the cloud copy has actually been read
+/* Only what changed on this device is saved, so a second open tab or device never overwrites newer work */
+let cloudCopy={};
+const plainObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+const copyOf=o=>JSON.parse(JSON.stringify(o));
+function changedData(){
+  const now=copyOf(appData), upd={}, same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  new Set([...Object.keys(now),...Object.keys(cloudCopy)]).forEach(k=>{
+    const a=now[k], b=cloudCopy[k]; if(same(a,b))return;
+    if(plainObj(a)&&plainObj(b)) new Set([...Object.keys(a),...Object.keys(b)]).forEach(j=>{ if(!same(a[j],b[j]))upd[k+'/'+j]=a[j]===undefined?null:a[j]; });
+    else upd[k]=a===undefined?null:a;
+  });
+  return upd;
+}
+function markSaved(upd){
+  Object.entries(upd).forEach(([p,v])=>{ const [k,j]=p.split('/');
+    if(j===undefined){ if(v===null)delete cloudCopy[k]; else cloudCopy[k]=copyOf(v); return; }
+    if(!plainObj(cloudCopy[k]))cloudCopy[k]={};
+    if(v===null)delete cloudCopy[k][j]; else cloudCopy[k][j]=copyOf(v); });
+}
 async function saveToCloud(){
   saveLocal();
-  if(!FIREBASE_READY||!currentUid||!cloudLoaded)return;
-  try{ await db.ref(`${APP_KEY}/users/${currentUid}/data`).set(appData); showSync('synced'); }
+  if(!FIREBASE_READY||!currentUid||!cloudLoaded||readOnly)return;
+  try{ const upd=changedData(); if(Object.keys(upd).length){ await db.ref(`${BASE}/users/${currentUid}/data`).update(upd); markSaved(upd); } showSync('synced'); }
   catch(err){ showSync('error',err.message); }
 }
 async function loadFromCloud(uid){           // called ONLY from onAuthStateChanged
@@ -3632,9 +3658,10 @@ async function loadFromCloud(uid){           // called ONLY from onAuthStateChan
   for(let attempt=1;;attempt++){
     try{
       // once('value') waits for the connection, unlike get() which can fail with "client is offline" right after sign-in
-      const snap=await Promise.race([db.ref(`${APP_KEY}/users/${uid}/data`).once('value'),
+      const snap=await Promise.race([db.ref(`${BASE}/users/${uid}/data`).once('value'),
         new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),15000))]);
       appData = snap.exists() ? Object.assign(defaultData(),snap.val()) : (loadLocal()||defaultData());
+      cloudCopy=copyOf(snap.exists()?appData:defaultData());
       cloudLoaded=true; showSync('synced'); return;
     }catch(err){
       showSync('error','Could not load your saved work — retrying… ('+err.message+')');
@@ -3741,11 +3768,12 @@ function injectAnswerBoxes(){
 }
 
 /* ---------- Instructor content edits (loaded once per sign-in, so a student's open quiz never changes under them) ---------- */
-async function loadContentOverrides(){
-  try{
-    const snap=await Promise.race([db.ref(`${APP_KEY}/settings/content`).get(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),4000))]);
-    applyContentOverrides(snap.val());
-  }catch(e){}
+async function loadContentOverrides(){ // keeps trying: opening the book with the wrong questions would record answers against them
+  const get=p=>Promise.race([db.ref(`${BASE}/settings/${p}`).once('value'),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),15000))]).then(s=>s.val());
+  for(let attempt=1;;attempt++){
+    try{ applyContentOverrides((classOpen(CLASS)?null:await get('frozen'))||await get('content')); showSync('synced'); return; }
+    catch(e){ showSync('error','Could not load this class\'s questions — retrying… ('+e.message+')'); await new Promise(r=>setTimeout(r,Math.min(2000*attempt,10000))); }
+  }
 }
 function renderStaticPrompts(){
   Object.entries(COURSE_CONTENT.challenges).forEach(([c,v])=>{
@@ -3798,7 +3826,9 @@ function saveHypothesis(chId){
 async function submitNow(path,value){
   saveLocal();
   if(!FIREBASE_READY||!currentUid||!db)throw new Error('You are not connected — check your internet and sign-in.');
-  await db.ref(`${APP_KEY}/users/${currentUid}/data/${path}`).set(value);
+  if(readOnly)throw new Error(isStaff?'Assistant view: nothing is saved here.':'This class has ended, so new work is not saved.');
+  await db.ref(`${BASE}/users/${currentUid}/data/${path}`).set(value);
+  markSaved({[path]:value});
   showSync('synced');
 }
 function submitMsg(anchor,id,text){
@@ -4204,6 +4234,7 @@ function showLogin(){document.getElementById('loginScreen').hidden=false;documen
 function showApp(user){
   document.getElementById('loginScreen').hidden=true;
   startInbox(user.uid);
+  showClassInfo();
   if(fullView()){ document.getElementById('fullViewBanner').hidden=false; }
   else{ startLocks(); startMyLocks(user.uid); startTaskLocks(); }
   const chip=document.getElementById('userChip'); chip.hidden=false;
@@ -4247,9 +4278,9 @@ function applyWeekLocks(){
 }
 function startLocks(){
   if(!db||lockRef)return;
-  lockRef=db.ref(`${APP_KEY}/settings/locked`);
+  lockRef=db.ref(`${BASE}/settings/locked`);
   lockRef.on('value',snap=>{lockRaw=snap.val()||{};applyWeekLocks();},()=>{});
-  schedRef=db.ref(`${APP_KEY}/settings/lockSchedule`);
+  schedRef=db.ref(`${BASE}/settings/lockSchedule`);
   schedRef.on('value',snap=>{lockSched=snap.val()||{};applyWeekLocks();},()=>{});
   schedTimer=setInterval(applyWeekLocks,20000);
 }
@@ -4258,7 +4289,7 @@ function stopLocks(){ if(lockRef){lockRef.off();lockRef=null;} if(schedRef){sche
 let myLocks={}, myLockRef=null;
 function startMyLocks(uid){
   if(!db||myLockRef)return;
-  myLockRef=db.ref(`${APP_KEY}/studentLocks/${uid}`);
+  myLockRef=db.ref(`${BASE}/studentLocks/${uid}`);
   myLockRef.on('value',snap=>{myLocks=snap.val()||{};applyTaskLocks();},()=>{});
 }
 /* ---------- Instructor task locks + deadlines (iedbook/settings/taskLocks/{chId}_{task} = {closed:true} | {due:ms}) ---------- */
@@ -4282,6 +4313,7 @@ function applyTaskLocks(){
     head.after(b);
   });
   const now=Date.now();
+  if(readOnly&&!fullView())CH.forEach(c=>Object.keys(TASK_LABEL).forEach(t=>taskEls(c.id,t).forEach(el=>{el.inert=true;el.classList.add('task-closed');})));
   // A locked week locks all of its chapter's tasks by default
   Object.keys(lockedCh).filter(ch=>lockedCh[ch]).forEach(ch=>Object.keys(TASK_LABEL).forEach(t=>taskEls(ch,t).forEach(el=>{el.inert=true;el.classList.add('task-closed');})));
   Object.entries(taskLocks).forEach(([key,v])=>{
@@ -4301,7 +4333,7 @@ function applyTaskLocks(){
 }
 function startTaskLocks(){
   if(!db||taskLockRef)return;
-  taskLockRef=db.ref(`${APP_KEY}/settings/taskLocks`);
+  taskLockRef=db.ref(`${BASE}/settings/taskLocks`);
   taskLockRef.on('value',snap=>{taskLocks=snap.val()||{};applyTaskLocks();},()=>{});
   taskLockTimer=setInterval(applyTaskLocks,30000);
 }
@@ -4353,7 +4385,7 @@ function showLockedNotice(id){
 let inboxData={}, inboxRef=null, msgOpen=new Set(), msgLastFocus=null;
 function startInbox(uid){
   if(!db||inboxRef)return;
-  inboxRef=db.ref(`${APP_KEY}/inbox/${uid}`);
+  inboxRef=db.ref(`${BASE}/inbox/${uid}`);
   inboxRef.on('value',snap=>{inboxData=snap.val()||{};renderMsgs();},()=>{});
   document.getElementById('msgBtn').hidden=false;
 }
@@ -4376,7 +4408,7 @@ function renderMsgs(){
 }
 function toggleMsg(i){
   if(msgOpen.has(i))msgOpen.delete(i);
-  else{msgOpen.add(i);const m=inboxData[i];if(m&&!m.readAt&&currentUid)db.ref(`${APP_KEY}/inbox/${currentUid}/${i}/readAt`).set(Date.now()).catch(()=>{});}
+  else{msgOpen.add(i);const m=inboxData[i];if(m&&!m.readAt&&currentUid)db.ref(`${BASE}/inbox/${currentUid}/${i}/readAt`).set(Date.now()).catch(()=>{});}
   renderMsgs();
 }
 function openMessages(){
@@ -4401,24 +4433,57 @@ document.addEventListener('keydown',e=>{
 function checkMsgHash(){ if(location.hash==='#messages'&&!document.getElementById('msgBtn').hidden)openMessages(); }
 function signOutUser(){ leaveChapter(); saveToCloud().finally(()=>auth.signOut()); }
 
+/* ---------- Class name, course code, class switch ---------- */
+function showClassInfo(){
+  const c=classList[CLASS]||{}, me=encodeURIComponent(CLASS);
+  if(c.code)document.querySelectorAll('[data-course-code]').forEach(e=>{e.textContent=c.code;});
+  const b=document.getElementById('fullViewBanner'), t=document.getElementById('fullViewText');
+  if(fullView()){ t.innerHTML=isStaff?'Assistant view · all chapters and tasks unlocked · nothing is saved':`Instructor view · all chapters and tasks unlocked · <a href="./?class=${me}" style="color:#86EFAC">student view</a>`; }
+  else if(readOnly){ t.textContent='This class has ended · you can read your work, but nothing new is saved'; b.hidden=false; }
+  const out=document.getElementById('oOut'); let sw=document.getElementById('classSwitch');
+  if(sw)sw.remove();
+  if(!out||myClasses.length<2)return;
+  sw=document.createElement('div'); sw.id='classSwitch';
+  sw.innerHTML='<h2>My classes</h2>'+myClasses.slice().sort(newestFirst).map(k=>`<button type="button" class="side-opt" dir="auto" data-class="${esc(k)}" ${k===CLASS?'aria-current="true" disabled':''}>${esc(classList[k].name)}${k===CLASS?' (open now)':''}</button>`).join('');
+  sw.onclick=e=>{ const k=e.target.closest('[data-class]'); if(!k||k.disabled)return; leaveChapter(); saveToCloud().finally(()=>{location.href='./?class='+encodeURIComponent(k.dataset.class);}); };
+  [...document.querySelectorAll('#toc h2')].find(h=>h.textContent==='Options').before(sw);
+}
+
 /* ---------- Profile capture ---------- */
-let pendingUser=null;
+let pendingUser=null, askClass=false;
 /* ---------- Account approval: new accounts wait until the instructor approves them ---------- */
 let accessMode='approved', accessRef=null;
 /* Instructor full view: an admin opening ./?view=full sees every chapter and task unlocked (students are unaffected) */
 let isAdmin=false;
 const WANT_FULL=new URLSearchParams(location.search).get('view')==='full';
-const fullView=()=>isAdmin&&WANT_FULL;
-async function checkAccess(uid){
-  isAdmin=false;
-  const get=p=>Promise.race([db.ref(`${APP_KEY}/${p}`).once('value'),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),15000))]).then(s=>s.val());
+const fullView=()=>(isAdmin||isStaff)&&WANT_FULL;
+const WANT_CLASS=new URLSearchParams(location.search).get('class');
+async function checkAccess(uid){ // finds the person's class, then their access to it
+  isAdmin=false; isStaff=false; askClass=false;
+  const get=p=>Promise.race([db.ref(p).once('value'),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),15000))]).then(s=>s.val());
+  const last=APP_KEY+'_class_'+uid, remember=c=>{setClass(c);try{localStorage.setItem(last,c);}catch(e){}};
+  let was=null; try{was=localStorage.getItem(last);}catch(e){}
   for(let attempt=1;;attempt++){
     try{
-      const [adm,on,ok,no,req]=await Promise.all([get('admins/'+uid),get('settings/approvalOn'),get('approved/'+uid),get('denied/'+uid),get('requests/'+uid)]);
-      if(adm){isAdmin=true;return 'approved';}
-      if(no)return 'denied';
-      if(ok||on!==true)return 'approved';
-      return req?'requested':'pending';
+      const [adm,staff,list]=await Promise.all([get(`${APP_KEY}/admins/${uid}`),get(`${APP_KEY}/staff/${uid}`),get(`${APP_KEY}/classList`)]);
+      classList=Object.assign({},list||{}); classList.main=Object.assign({},MAIN_CLASS,classList.main);
+      const has=c=>!!c&&Object.prototype.hasOwnProperty.call(classList,c), want=has(WANT_CLASS)?WANT_CLASS:null, ids=Object.keys(classList);
+      if(adm){ isAdmin=true; myClasses=ids; remember(want||(has(was)?was:'main')); return 'approved'; }
+      if(staff&&WANT_FULL){ const mine=ids.filter(c=>(staff.classes||{})[c]===true), c=want?mine.find(x=>x===want):mine[0];
+        if(c){ isStaff=true; myClasses=[]; setClass(c); return 'approved'; } }
+      const state={};
+      await Promise.all(ids.map(async c=>{ const b=c==='main'?APP_KEY:`${APP_KEY}/classes/${c}`;
+        const [ok,no,req,on]=await Promise.all([get(`${b}/approved/${uid}`),get(`${b}/denied/${uid}`),get(`${b}/requests/${uid}`),c==='main'?get(`${b}/settings/approvalOn`):true]);
+        state[c]=no?'denied':(ok||on!==true)?'approved':req?'requested':'pending'; }));
+      const pick=s=>ids.filter(c=>state[c]===s).sort(newestFirst);
+      myClasses=pick('approved');
+      let c=want;
+      if(!c&&myClasses.length)c=myClasses.includes(was)?was:(myClasses.find(classOpen)||myClasses[0]);
+      if(!c)c=pick('requested')[0]||pick('denied')[0];
+      if(!c){ const open=ids.filter(classOpen).sort(newestFirst); askClass=open.length>1; c=open[0]||'main'; }
+      if(state[c]==='approved')remember(c); else setClass(c);
+      if(!classOpen(c)&&state[c]!=='approved'&&state[c]!=='denied')return 'closed';
+      return state[c];
     }catch(err){
       showSync('error','Checking your account… ('+err.message+')');
       await new Promise(r=>setTimeout(r,Math.min(2000*attempt,10000)));
@@ -4429,21 +4494,22 @@ function showAccess(mode){
   document.getElementById('loginScreen').hidden=true;
   document.getElementById('profileModal').hidden=true;
   const T={requested:['Waiting for approval','Your request has been sent. Your instructor must approve your account before you can use the book — this page opens by itself once you are approved.'],
-           denied:['Account not approved','This account is not allowed to use the book. If you think this is a mistake, speak to your instructor.']}[mode];
+           denied:['Account not approved','This account is not allowed to use the book. If you think this is a mistake, speak to your instructor.'],
+           closed:['This class has ended','This class no longer takes new students. Ask your instructor for the link to your class.']}[mode];
   document.getElementById('accessTitle').textContent=T[0];
-  document.getElementById('accessMsg').textContent=T[1];
+  document.getElementById('accessMsg').textContent=T[1]+(mode==='requested'&&Object.keys(classList).length>1?' Class: '+(classList[CLASS]||{}).name+'.':'');
   document.getElementById('accessScreen').hidden=false;
 }
 function watchApproval(uid){
   if(accessRef)accessRef.off();
-  accessRef=db.ref(`${APP_KEY}/approved/${uid}`);
+  accessRef=db.ref(`${BASE}/approved/${uid}`);
   accessRef.on('value',s=>{ if(s.val()===true)location.reload(); },()=>{});
 }
 function stopAccess(){ if(accessRef){accessRef.off();accessRef=null;} document.getElementById('accessScreen').hidden=true; }
 async function submitAccessRequest(name,sid,user){
   const err=document.getElementById('profileError');
   try{
-    await db.ref(`${APP_KEY}/requests/${user.uid}`).set({name,studentId:sid,email:user.email||'',ts:Date.now()});
+    await db.ref(`${BASE}/requests/${user.uid}`).set({name,studentId:sid,email:user.email||'',ts:Date.now()});
     accessMode='requested'; showAccess('requested'); watchApproval(user.uid);
   }catch(e){ err.textContent='Could not send your request: '+e.message; err.classList.add('show'); }
 }
@@ -4455,6 +4521,8 @@ function askProfile(user){
   const m=document.getElementById('profileModal'); m.hidden=false;
   document.getElementById('pf-name').value=(appData.profile&&appData.profile.name)||user.displayName||'';
   document.getElementById('pf-id').value=(appData.profile&&appData.profile.studentId)||'';
+  const box=document.getElementById('pf-class-box'); box.hidden=!(askClass&&accessMode==='pending');
+  if(!box.hidden)document.getElementById('pf-class').innerHTML=Object.keys(classList).filter(classOpen).sort(newestFirst).map(c=>`<option value="${esc(c)}">${esc(classList[c].name)}</option>`).join('');
 }
 function saveProfile(){
   const name=document.getElementById('pf-name').value.trim();
@@ -4463,7 +4531,7 @@ function saveProfile(){
   if(!name||!sid){ err.textContent='Please enter your name and Student ID.'; err.classList.add('show'); return; }
   err.classList.remove('show');
   const u=pendingUser;
-  if(accessMode==='pending'){ submitAccessRequest(name,sid,u); return; }
+  if(accessMode==='pending'){ if(!document.getElementById('pf-class-box').hidden)setClass(document.getElementById('pf-class').value); submitAccessRequest(name,sid,u); return; }
   appData.profile=Object.assign({firstSeen:Date.now()},appData.profile||{},{name,studentId:sid,email:u.email||'',photo:u.photoURL||'',lastSeen:Date.now()});
   document.getElementById('profileModal').hidden=true;
   logEvent('login',''); saveToCloud();
@@ -4481,19 +4549,20 @@ if(FIREBASE_READY){
     if(user){
       currentUid=user.uid;
       accessMode=await checkAccess(user.uid);
-      if(accessMode==='denied'||accessMode==='requested'){ showSync('offline'); showAccess(accessMode); if(accessMode==='requested')watchApproval(user.uid); return; }
+      if(accessMode==='denied'||accessMode==='requested'||accessMode==='closed'){ showSync('offline'); showAccess(accessMode); if(accessMode==='requested')watchApproval(user.uid); return; }
       if(accessMode==='pending'){
         showSync('offline');
-        document.getElementById('profileIntro').textContent='New account: your instructor must approve it before you can use the book. Enter your details to send the request.';
+        document.getElementById('profileIntro').textContent='New account: your instructor must approve it before you can use the book. Enter your details to send the request.'+(!askClass&&Object.keys(classList).length>1?' Class: '+classList[CLASS].name+'.':'');
         appData=defaultData(); askProfile(user); return;
       }
       await loadFromCloud(user.uid);           // sole load trigger
       await loadContentOverrides();
       if(needsProfile()){ // approved after a request: reuse the details sent with it
-        try{ const q=(await db.ref(`${APP_KEY}/requests/${user.uid}`).once('value')).val();
+        try{ const q=(await db.ref(`${BASE}/requests/${user.uid}`).once('value')).val();
           if(q&&q.name&&q.studentId)appData.profile=Object.assign({firstSeen:Date.now(),lastSeen:Date.now()},appData.profile||{},{name:q.name,studentId:q.studentId,email:user.email||'',photo:user.photoURL||''});
         }catch(e){}
       }
+      if(isStaff&&needsProfile())appData.profile={name:user.displayName||user.email||'Assistant',studentId:'—'}; // never saved
       if(needsProfile()){ askProfile(user); }
       else{
         appData.profile.lastSeen=Date.now();
@@ -4501,7 +4570,8 @@ if(FIREBASE_READY){
         logEvent('login','');
         showApp(user); applyData(); navTo('thisweek'); checkMsgHash();
       }
-    } else { cloudLoaded=false; isAdmin=false; document.getElementById('fullViewBanner').hidden=true; stopAccess(); document.getElementById('profileModal').hidden=true; stopInbox(); stopLocks(); stopTaskLocks(); showLogin(); }
+    } else { if(currentUid){location.reload();return;} // start clean: the next person may be in another class
+      cloudLoaded=false; isAdmin=false; document.getElementById('fullViewBanner').hidden=true; stopAccess(); document.getElementById('profileModal').hidden=true; stopInbox(); stopLocks(); stopTaskLocks(); showLogin(); }
   });
 }else{
   /* Local-only mode until Firebase is configured */
@@ -4553,7 +4623,7 @@ const dir=[['N',200,12],['E',392,204],['S',200,397],['W',8,204]].map(d=>`<text x
 const home=$('#view-home');
 home.insertAdjacentHTML('afterbegin',`<div class="tp"><div class="inst">Arab Academy for Science, Technology and Maritime Transport<br>College of Engineering and Technology, Abu Qier Campus<br>Architectural Engineering and Environmental Design Department</div>
 <svg viewBox="0 0 400 400" fill="none" stroke="#1F4B43" role="img" aria-label="Sun-path diagram for Alexandria, latitude 31.2 degrees north">${g}${dir}</svg>
-<h1>Introduction to Environmental Design</h1><div class="by">Dr. Bakr Gomaa</div><div class="inst">EAR3301 and equivalent courses. Drawing: sun paths over Alexandria, 31.2° N.</div></div>
+<h1>Introduction to Environmental Design</h1><div class="by">Dr. Bakr Gomaa</div><div class="inst"><span data-course-code>EAR3301 and equivalent courses</span>. Drawing: sun paths over Alexandria, 31.2° N.</div></div>
 <div class="toc2"><h2>Contents</h2>${CH.map(c=>`<button onclick="navTo('${c.id}')"><span class="n">${c.n}</span><span>${c.t}</span><span class="d">${c.d}</span></button>`).join('')}</div>`);
 /* --- running head + side panel --- */
 document.body.insertAdjacentHTML('beforeend',`<div class="rh"><button class="ico" id="sideBtn" aria-controls="toc" aria-expanded="false" aria-label="Show chapters and options" title="Chapters and options">${svg('<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M9 4v16"/>')}</button><div class="ttl"><span>Introduction to Environmental Design</span><span id="rhT"></span></div></div>
